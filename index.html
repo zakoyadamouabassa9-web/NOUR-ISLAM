@@ -1,33 +1,65 @@
-
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOUR-ISLAM</title>
-<style>
-body{font-family:sans-serif;background:#0f3d2e;color:white;text-align:center;padding:20px;margin:0}
-.card{background:white;color:#222;border-radius:20px;padding:20px;margin:15px 0}
-h1{font-size:32px}
-.btn{background:#0f3d2e;color:white;padding:15px;border-radius:15px;display:block;margin:10px 0;text-decoration:none;font-weight:bold}
-</style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>body{font-family:Arial;background:#fff8d6;padding:10px}header{background:#0f3d2e;color:white;padding:15px;text-align:center;border-radius:12px}input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;border:none;border-radius:8px;background:#0b4da2;color:white;font-size:16px;margin-top:8px}.membre{background:white;padding:10px;border-radius:10px;margin-top:10px}.card{background:white;padding:15px;border-radius:12px;margin:10px 0;color:#222;text-align:center}</style></head>
 <body>
-<h1>🤲 NOUR-ISLAM</h1>
-<p>La lumiere de l'Islam - Niamey, Niger</p>
-<div class="card">
-<h2>🕌 Horaires de Priere - Niamey</h2>
-<p><b>Fajr :</b> 05:25 | <b>Dhuhr :</b> 12:35</p>
-<p><b>Asr :</b> 15:55 | <b>Maghrib :</b> 18:35</p>
-<p><b>Isha :</b> 19:50</p>
-</div>
-<div class="card">
-<h2>📖 Verset du jour</h2>
-<p><i>"Et Nous avons fait descendre le Coran comme guerison et misericorde pour les croyants."</i><br><b>- Sourate 17, Verset 82</b></p>
-</div>
-<a class="btn" href="#">📖 Lire le Coran</a>
-<a class="btn" href="#">🕌 Horaires complets</a>
-<a class="btn" href="#">🤲 Duas</a>
-<p style="margin-top:20px">© 2026 NOUR-ISLAM</p>
-</body>
-</html>
+<header><h1>🤲 Association Islamique<br>NOUR-ISLAM</h1><p>La lumière de l'Islam - Niamey, Niger</p><p id="total">Total : 0 membre</p></header>
+<div class="card"><h2>🕌 Horaires - Niamey</h2><p>Fajr: 05:25 | Dhuhr: 12:35 | Asr: 15:55<br>Maghrib: 18:35 | Isha: 19:50</p></div>
+<p id="statut">📷 Prends la photo droite, vérifie, puis AJOUTER.</p>
+<input type="file" id="photo" accept="image/*" capture="environment">
+<input id="nom" placeholder="Nom">
+<input id="prenom" placeholder="Prénom">
+<input id="naissance" placeholder="Né le">
+<input id="grade" placeholder="Grade">
+<input id="matricule" placeholder="Matricule sur la carte - ex: 001, 002, 060">
+<input id="carte" placeholder="N° Carte Nationale">
+<input id="profession" placeholder="Profession">
+<input id="tel" placeholder="Contacte / Téléphone">
+<input id="adresse" placeholder="Adresse">
+<input id="residence" placeholder="Résidence / Quartier">
+<button onclick="ajouter()">✅ AJOUTER À LA LISTE</button>
+<button onclick="effacer()" style="background:#e67e00">🔄 NOUVEAU MEMBRE - Effacer tout</button>
+<button onclick="exporter()" style="background:#008000">📤 EXPORTER / SAUVEGARDER LA LISTE</button>
+<p id="msg"></p>
+<input id="recherche" placeholder="Rechercher par Matricule, Nom..." oninput="afficher()">
+<div id="liste"></div>
+<script>
+let membres=JSON.parse(localStorage.getItem('nouri')||'[]');
+function sauver(){localStorage.setItem('nouri',JSON.stringify(membres));}
+document.getElementById('photo').addEventListener('change', async function(e){
+let f=e.target.files[0]; if(!f) return;
+document.getElementById('statut').innerText='⏳ Lecture en cours...';
+try{
+let r=await Tesseract.recognize(f,'fra+eng'); let t=r.data.text;
+function ex(m){let a=t.match(new RegExp(m+"\\s*:\\s*([^\\n]+)","i")); return a?a[1].trim():"";}
+if(ex('Nom')) document.getElementById('nom').value=ex('Nom').replace(/[^A-Za-z ]/g,'');
+if(ex('Prénom')||ex('Prenom')) document.getElementById('prenom').value=(ex('Prénom')||ex('Prenom')).replace(/[^A-Za-z ]/g,'');
+let ne=t.match(/N[eé] le\s*:\s*([0-9\/]+)/i); if(ne) document.getElementById('naissance').value=ne[1];
+let te=t.match(/Contacte\s*:\s*([0-9 ]+)/i); if(te) document.getElementById('tel').value=te[1].trim();
+document.getElementById('statut').innerText='✅ Lecture finie ! Vérifie Matricule, puis AJOUTER.';
+}catch(e){document.getElementById('statut').innerText='Photo pas nette, reprends.';}
+});
+function effacer(){['nom','prenom','naissance','grade','matricule','carte','profession','tel','adresse','residence'].forEach(id=>document.getElementById(id).value='');document.getElementById('msg').innerText='Prêt pour le nouveau membre !';}
+function ajouter(){
+let m={nom:document.getElementById('nom').value.trim().toUpperCase(),prenom:document.getElementById('prenom').value.trim().toUpperCase(),naissance:document.getElementById('naissance').value,grade:document.getElementById('grade').value,matricule:document.getElementById('matricule').value.trim(),carte:document.getElementById('carte').value,profession:document.getElementById('profession').value,tel:document.getElementById('tel').value,adresse:document.getElementById('adresse').value,residence:document.getElementById('residence').value};
+if(!m.nom||!m.prenom){document.getElementById('msg').innerText='Mets Nom et Prénom';return;}
+if(!m.matricule){document.getElementById('msg').innerText='Mets le Matricule de la carte, ex: 001';return;}
+m.matricule=m.matricule.padStart(3,'0');
+let d=membres.find(x=>x.matricule===m.matricule);
+if(d){document.getElementById('msg').innerText='⚠️ Déjà enregistré : Matricule '+m.matricule+' = '+d.prenom+' '+d.nom;return;}
+membres.push(m); sauver(); document.getElementById('msg').innerText='✅ Ajouté ! Matricule '+m.matricule+' : '+m.prenom+' '+m.nom; effacer(); afficher();}
+function afficher(){
+let q=(document.getElementById('recherche').value||'').toUpperCase();
+document.getElementById('total').innerText='Total : '+membres.length+' membre(s)';
+let l=document.getElementById('liste');l.innerHTML='';
+membres.slice().sort((a,b)=>parseInt(a.matricule)-parseInt(b.matricule)).filter(m=>(m.matricule+' '+m.nom+' '+m.prenom+' '+m.carte).includes(q)).forEach(m=>{l.innerHTML+=`<div class="membre"><b>${m.matricule} - ${m.prenom} ${m.nom}</b><br>Né le: ${m.naissance} | Grade: ${m.grade}<br>N° Carte: ${m.carte} | Profession: ${m.profession}<br>Tél: ${m.tel}<br>Adresse: ${m.adresse} - Résidence: ${m.residence}</div>`;});
+}
+function exporter(){
+if(membres.length==0){alert('Liste vide');return;}
+let txt='MATRICULE;NOM;PRENOM;NE LE;GRADE;CARTE;PROFESSION;TEL;ADRESSE;RESIDENCE\n'+membres.slice().sort((a,b)=>parseInt(a.matricule)-parseInt(b.matricule)).map(m=>[m.matricule,m.nom,m.prenom,m.naissance,m.grade,m.carte,m.profession,m.tel,m.adresse,m.residence].join(';')).join('\n');
+let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download='liste-nouri-islam.csv'; a.click();
+document.getElementById('msg').innerText='✅ Fichier téléchargé ! Envoie-le sur ton WhatsApp.';
+}
+afficher();
+</script></body></html>
