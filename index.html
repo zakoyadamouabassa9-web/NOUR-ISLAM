@@ -2,12 +2,18 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOUR-ISLAM</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>body{font-family:Arial;background:#fff8d6;padding:10px}header{background:#0f3d2e;color:white;padding:15px;text-align:center;border-radius:12px}input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;border:none;border-radius:8px;background:#0b4da2;color:white;font-size:16px;margin-top:8px}.membre{background:white;padding:10px;border-radius:10px;margin-top:10px}.card{background:white;padding:15px;border-radius:12px;margin:10px 0;color:#222;text-align:center}</style></head>
+<style>body{font-family:Arial;background:#fff8d6;padding:10px}header{background:#0f3d2e;color:white;padding:15px;text-align:center;border-radius:12px}input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;border:none;border-radius:8px;background:#0b4da2;color:white;font-size:16px;margin-top:8px}.membre{background:white;padding:10px;border-radius:10px;margin-top:10px}.card{background:white;padding:15px;border-radius:12px;margin:10px 0;color:#222;text-align:center}.btn2{display:flex;gap:8px}.btn2 button{flex:1}</style></head>
 <body>
 <header><h1>🤲 Association Islamique<br>NOUR-ISLAM</h1><p>La lumière de l'Islam - Niamey, Niger</p><p id="total">Total : 0 membre</p></header>
 <div class="card"><h2>🕌 Horaires - Niamey</h2><p>Fajr: 05:25 | Dhuhr: 12:35 | Asr: 15:55<br>Maghrib: 18:35 | Isha: 19:50</p></div>
-<p id="statut">📷 Prends la photo droite, vérifie, puis AJOUTER.</p>
-<input type="file" id="photo" accept="image/*" capture="environment">
+<p id="statut">📷 Choisis Galerie ou Photo, vérifie, puis AJOUTER.</p>
+<div class="btn2">
+<button onclick="document.getElementById('photoGalerie').click()" style="background:#e67e00">🖼️ GALERIE<br><small>Choisir une photo déjà prise</small></button>
+<button onclick="document.getElementById('photoCamera').click()" style="background:#0b4da2">📷 PHOTO<br><small>Prendre une photo maintenant</small></button>
+</div>
+<input type="file" id="photoGalerie" accept="image/*" style="display:none">
+<input type="file" id="photoCamera" accept="image/*" capture="environment" style="display:none">
+<p id="nomPhoto" style="text-align:center;font-size:13px;color:#555"></p>
 <input id="nom" placeholder="Nom">
 <input id="prenom" placeholder="Prénom">
 <input id="naissance" placeholder="Né le">
@@ -27,8 +33,9 @@
 <script>
 let membres=JSON.parse(localStorage.getItem('nouri')||'[]');
 function sauver(){localStorage.setItem('nouri',JSON.stringify(membres));}
-document.getElementById('photo').addEventListener('change', async function(e){
+async function lirePhoto(e){
 let f=e.target.files[0]; if(!f) return;
+document.getElementById('nomPhoto').innerText='Photo choisie : '+f.name;
 document.getElementById('statut').innerText='⏳ Lecture en cours...';
 try{
 let r=await Tesseract.recognize(f,'fra+eng'); let t=r.data.text;
@@ -39,7 +46,9 @@ let ne=t.match(/N[eé] le\s*:\s*([0-9\/]+)/i); if(ne) document.getElementById('n
 let te=t.match(/Contacte\s*:\s*([0-9 ]+)/i); if(te) document.getElementById('tel').value=te[1].trim();
 document.getElementById('statut').innerText='✅ Lecture finie ! Vérifie Matricule, puis AJOUTER.';
 }catch(e){document.getElementById('statut').innerText='Photo pas nette, reprends.';}
-});
+}
+document.getElementById('photoGalerie').addEventListener('change', lirePhoto);
+document.getElementById('photoCamera').addEventListener('change', lirePhoto);
 function effacer(){['nom','prenom','naissance','grade','matricule','carte','profession','tel','adresse','residence'].forEach(id=>document.getElementById(id).value='');document.getElementById('msg').innerText='Prêt pour le nouveau membre !';}
 function ajouter(){
 let m={nom:document.getElementById('nom').value.trim().toUpperCase(),prenom:document.getElementById('prenom').value.trim().toUpperCase(),naissance:document.getElementById('naissance').value,grade:document.getElementById('grade').value,matricule:document.getElementById('matricule').value.trim(),carte:document.getElementById('carte').value,profession:document.getElementById('profession').value,tel:document.getElementById('tel').value,adresse:document.getElementById('adresse').value,residence:document.getElementById('residence').value};
