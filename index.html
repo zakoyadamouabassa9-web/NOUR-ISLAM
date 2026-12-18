@@ -47,29 +47,29 @@ audio{width:100%;margin-top:5px}
 </div>
 
 <div id="agaji" class="card">
-<h3>⭐ AGAJIS - Tenue KAKI + Béret Bleu</h3>
+<h3>⭐ AGAJIS - Matricule 001 à 100</h3>
 <div id="listeAgaji"></div>
 <hr>
-<input id="matriculeAgaji" type="number" placeholder="Matricule ex: 2, 99, 100...">
+<input id="matriculeAgaji" type="number" placeholder="Matricule AGAJI ex: 1 à 100">
 <input id="nomAgaji" placeholder="Nom...">
 <input id="prenomAgaji" placeholder="Prénom...">
 <input id="numAgaji" placeholder="Numéro téléphone...">
 <input id="quartierAgaji" placeholder="Quartier...">
 <button class="send" onclick="ajouterAgaji()">+ Ajouter Agaji</button>
-<p><i>La liste se range toute seule : 001, 002... 099, 100</i></p>
+<p><i>Liste rangée : 001, 002... 099, 100. Pas 2 fois le même matricule chez les AGAJI.</i></p>
 </div>
 
 <div id="membre" class="card hidden">
-<h3>👥 MEMBRES</h3>
+<h3>👥 MEMBRES - Matricule 001 à 100</h3>
 <div id="listeMembre"></div>
 <hr>
-<input id="matriculeMembre" type="number" placeholder="Matricule ex: 2, 99, 100...">
+<input id="matriculeMembre" type="number" placeholder="Matricule MEMBRE ex: 1 à 100">
 <input id="nomMembre" placeholder="Nom...">
 <input id="prenomMembre" placeholder="Prénom...">
 <input id="numMembre" placeholder="Numéro téléphone...">
 <input id="quartierMembre" placeholder="Quartier...">
 <button class="send" onclick="ajouterMembre()">+ Ajouter Membre</button>
-<p><i>La liste se range toute seule : 001, 002... 099, 100</i></p>
+<p><i>Liste rangée : 001, 002... 099, 100. Pas 2 fois le même matricule chez les MEMBRES.</i></p>
 </div>
 
 <div id="annonce" class="card hidden">
@@ -100,16 +100,12 @@ let membres = JSON.parse(localStorage.getItem('membres')||'[]');
 let annonces = JSON.parse(localStorage.getItem('annonces')||'[]');
 let msgs = JSON.parse(localStorage.getItem('msgs')||'[]');
 function pad(n){ return String(n).padStart(3,'0'); }
-function trier(liste){ return liste.sort((a,b)=>a.matricule-b.matricule); }
+function trier(l){ return l.sort((a,b)=>a.matricule-b.matricule); }
 function afficher(){
 trier(agajis); trier(membres);
-let h1=""; agajis.forEach((p,i)=>{
-h1+='<div class="person"><span class="del" onclick="suppAgaji('+i+')">❌</span><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat">Matricule '+pad(p.matricule)+'</span> <span class="badge-kaki">AGAJI - KAKI</span><br>📞 '+p.num+'<br>📍 '+p.quartier+'</div>';
-});
+let h1=""; agajis.forEach((p,i)=>{ h1+='<div class="person"><span class="del" onclick="suppAgaji('+i+')">❌</span><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat">Matricule '+pad(p.matricule)+'</span> <span class="badge-kaki">AGAJI - KAKI</span><br>📞 '+p.num+'<br>📍 '+p.quartier+'</div>'; });
 document.getElementById('listeAgaji').innerHTML = h1||'<p>Aucun Agaji.</p>';
-let h2=""; membres.forEach((p,i)=>{
-h2+='<div class="person"><span class="del" onclick="suppMembre('+i+')">❌</span><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat2">Matricule '+pad(p.matricule)+'</span> <span class="badge">MEMBRE</span><br>📞 '+p.num+'<br>📍 '+p.quartier+'</div>';
-});
+let h2=""; membres.forEach((p,i)=>{ h2+='<div class="person"><span class="del" onclick="suppMembre('+i+')">❌</span><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat2">Matricule '+pad(p.matricule)+'</span> <span class="badge">MEMBRE</span><br>📞 '+p.num+'<br>📍 '+p.quartier+'</div>'; });
 document.getElementById('listeMembre').innerHTML = h2||'<p>Aucun Membre.</p>';
 let h3=""; annonces.forEach(a=>{ h3+='<div class="msgbox">📢 <b>'+a+'</b></div>'; });
 document.getElementById('listeAnnonce').innerHTML = h3||'<p>Aucune annonce.</p>';
@@ -118,17 +114,18 @@ document.getElementById('listeMsg').innerHTML = h4||'<p>Aucun message.</p>';
 }
 afficher();
 function show(id){ ['agaji','membre','annonce','vocal'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
-function existe(nom,prenom){ let full=(nom+" "+prenom).toLowerCase(); return agajis.some(p=>(p.nom+" "+p.prenom).toLowerCase()==full) || membres.some(p=>(p.nom+" "+p.prenom).toLowerCase()==full); }
+
 function ajouterAgaji(){
 let matricule=parseInt(document.getElementById('matriculeAgaji').value);
 let nom=document.getElementById('nomAgaji').value.trim();
 let prenom=document.getElementById('prenomAgaji').value.trim();
 let num=document.getElementById('numAgaji').value.trim();
 let quartier=document.getElementById('quartierAgaji').value.trim();
-if(!matricule) return alert("Écris le Matricule, ex: 2");
+if(!matricule || matricule<1 || matricule>100) return alert("Matricule AGAJI doit être entre 1 et 100");
 if(!nom||!prenom) return alert("Écris Nom et Prénom");
-if(existe(nom,prenom)) return alert("⚠️ Ce nom existe déjà !");
-if(agajis.some(p=>p.matricule==matricule) || membres.some(p=>p.matricule==matricule)) return alert("⚠️ Ce Matricule existe déjà !");
+// CORRECTION : on vérifie SEULEMENT chez les AGAJI
+if(agajis.some(p=>p.matricule==matricule)) return alert("⚠️ Ce Matricule AGAJI existe déjà !");
+if(agajis.some(p=>(p.nom+" "+p.prenom).toLowerCase()==(nom+" "+prenom).toLowerCase())) return alert("⚠️ Ce nom existe déjà chez les AGAJI !");
 agajis.push({matricule,nom,prenom,num,quartier}); localStorage.setItem('agajis',JSON.stringify(agajis));
 document.getElementById('matriculeAgaji').value=""; document.getElementById('nomAgaji').value=""; document.getElementById('prenomAgaji').value=""; document.getElementById('numAgaji').value=""; document.getElementById('quartierAgaji').value="";
 afficher(); alert("Agaji ajouté ! Matricule "+pad(matricule));
@@ -139,10 +136,11 @@ let nom=document.getElementById('nomMembre').value.trim();
 let prenom=document.getElementById('prenomMembre').value.trim();
 let num=document.getElementById('numMembre').value.trim();
 let quartier=document.getElementById('quartierMembre').value.trim();
-if(!matricule) return alert("Écris le Matricule, ex: 2");
+if(!matricule || matricule<1 || matricule>100) return alert("Matricule MEMBRE doit être entre 1 et 100");
 if(!nom||!prenom) return alert("Écris Nom et Prénom");
-if(existe(nom,prenom)) return alert("⚠️ Ce nom existe déjà !");
-if(membres.some(p=>p.matricule==matricule) || agajis.some(p=>p.matricule==matricule)) return alert("⚠️ Ce Matricule existe déjà !");
+// CORRECTION : on vérifie SEULEMENT chez les MEMBRES
+if(membres.some(p=>p.matricule==matricule)) return alert("⚠️ Ce Matricule MEMBRE existe déjà !");
+if(membres.some(p=>(p.nom+" "+p.prenom).toLowerCase()==(nom+" "+prenom).toLowerCase())) return alert("⚠️ Ce nom existe déjà chez les MEMBRES !");
 membres.push({matricule,nom,prenom,num,quartier}); localStorage.setItem('membres',JSON.stringify(membres));
 document.getElementById('matriculeMembre').value=""; document.getElementById('nomMembre').value=""; document.getElementById('prenomMembre').value=""; document.getElementById('numMembre').value=""; document.getElementById('quartierMembre').value="";
 afficher(); alert("Membre ajouté ! Matricule "+pad(matricule));
@@ -152,10 +150,7 @@ function suppMembre(i){ if(confirm("Supprimer ?")){ membres.splice(i,1); localSt
 function ajouterAnnonce(){
 let t=document.getElementById('titreAnnonce').value.trim();
 if(!t) return alert("Écris l'annonce");
-let f=document.getElementById('photoAnnonce').files[0];
-let html='📢 '+t;
-if(f){ html+=' [Photo]'; }
-annonces.push(html); localStorage.setItem('annonces',JSON.stringify(annonces));
+annonces.push(t); localStorage.setItem('annonces',JSON.stringify(annonces));
 document.getElementById('titreAnnonce').value=""; afficher(); alert("Annonce publiée !");
 }
 function envoyerMsg(){
