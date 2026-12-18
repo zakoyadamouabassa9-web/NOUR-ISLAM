@@ -1,77 +1,113 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOUR-ISLAM</title>
-<link rel="icon" href="logo.jpg">
-<link rel="apple-touch-icon" href="logo.jpg">
-<meta name="theme-color" content="#0f3d2e">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>body{font-family:Arial;background:#fff8d6;padding:10px}header{background:#0f3d2e;color:white;padding:15px;text-align:center;border-radius:12px}header img{width:120px;height:120px;border-radius:50%;background:white;padding:3px}input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:12px;border:none;border-radius:8px;background:#0b4da2;color:white;font-size:16px;margin-top:8px}.membre{background:white;padding:10px;border-radius:10px;margin-top:10px}.card{background:white;padding:15px;border-radius:12px;margin:10px 0;color:#222;text-align:center}.btn2{display:flex;gap:8px}.btn2 button{flex:1}</style></head>
+<style>
+body{font-family:Arial;margin:0;background:#f2f2f2;text-align:center}
+.header{background:#0a7a42;color:white;padding:15px}
+.header img{width:90px;height:90px;border-radius:50%;background:white;object-fit:cover;border:3px solid #FFD700}
+.header h1{margin:5px 0 0;font-size:22px}
+.header p{margin:2px;font-size:13px}
+.buttons{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap;background:white}
+.buttons button{flex:1;min-width:70px;padding:12px 5px;border:none;border-radius:12px;font-weight:bold;font-size:13px;cursor:pointer;color:white}
+.b1{background:#0a7a42}.b2{background:#e6a800}.b3{background:#1a73e8}.b4{background:#7b2ff7}
+.card{background:white;margin:10px;border-radius:12px;padding:15px;text-align:left;box-shadow:0 2px 5px #ccc}
+.person{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:10px 0}
+.person img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#ddd}
+.badge{background:#0a7a42;color:white;font-size:11px;padding:3px 8px;border-radius:10px}
+.badge-kaki{background:#8a8a3c;color:white;font-size:11px;padding:3px 8px;border-radius:10px}
+input,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.send{background:#0a7a42;color:white;border:none;padding:12px;border-radius:10px;width:100%;font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
 <body>
-<header><img src="logo.jpg"><h1>🤲 Association Islamique<br>NOUR-ISLAM</h1><p>La lumière de l'Islam - Niamey, Niger</p><p id="total">Total : 0 membre</p></header>
-<div class="card"><h2>🕌 Horaires - Niamey</h2><p>Fajr: 05:25 | Dhuhr: 12:35 | Asr: 15:55<br>Maghrib: 18:35 | Isha: 19:50</p></div>
-<p id="statut">📷 Choisis Galerie ou Photo, vérifie, puis AJOUTER.</p>
-<div class="btn2">
-<button onclick="document.getElementById('photoGalerie').click()" style="background:#e67e00">🖼️ GALERIE<br><small>Choisir une photo déjà prise</small></button>
-<button onclick="document.getElementById('photoCamera').click()" style="background:#0b4da2">📷 PHOTO<br><small>Prendre une photo maintenant</small></button>
+
+<div class="header">
+<img src="logo.jpg">
+<h1>NOUR-ISLAM</h1>
+<p>Association Islamique NOUR-ISLAM</p>
+<p>Lidda'wa Wa Tarbiya - Niamey</p>
 </div>
-<input type="file" id="photoGalerie" accept="image/*" style="display:none">
-<input type="file" id="photoCamera" accept="image/*" capture="environment" style="display:none">
-<p id="nomPhoto" style="text-align:center;font-size:13px;color:#555"></p>
-<input id="nom" placeholder="Nom">
-<input id="prenom" placeholder="Prénom">
-<input id="naissance" placeholder="Né le">
-<input id="grade" placeholder="Grade">
-<input id="matricule" placeholder="Matricule sur la carte - ex: 001, 002, 060">
-<input id="carte" placeholder="N° Carte Nationale">
-<input id="profession" placeholder="Profession">
-<input id="tel" placeholder="Contacte / Téléphone">
-<input id="adresse" placeholder="Adresse">
-<input id="residence" placeholder="Résidence / Quartier">
-<button onclick="ajouter()">✅ AJOUTER À LA LISTE</button>
-<button onclick="effacer()" style="background:#e67e00">🔄 NOUVEAU MEMBRE - Effacer tout</button>
-<button onclick="exporter()" style="background:#008000">📤 EXPORTER / SAUVEGARDER LA LISTE</button>
-<p id="msg"></p>
-<input id="recherche" placeholder="Rechercher par Matricule, Nom..." oninput="afficher()">
-<div id="liste"></div>
+
+<div class="buttons">
+<button class="b1" onclick="show('agaji')">AGAJI</button>
+<button class="b2" onclick="show('membre')">MEMBRE</button>
+<button class="b3" onclick="show('annonce')">ANNONCE</button>
+<button class="b4" onclick="show('vocal')">VOCAL et SMS</button>
+</div>
+
+<!-- AGAJI -->
+<div id="agaji" class="card">
+<h3>⭐ AGAJIS - Tenue KAKI + Béret Bleu</h3>
+<div class="person">
+<img src="logo.jpg">
+<div><b>Nom Agaji 1</b><br><span class="badge-kaki">AGAJI - KAKI</span></div>
+</div>
+<div class="person">
+<img src="logo.jpg">
+<div><b>Nom Agaji 2</b><br><span class="badge-kaki">AGAJI - KAKI</span></div>
+</div>
+<p><i>Pour ajouter un Agaji, envoie-moi son nom et sa photo.</i></p>
+</div>
+
+<!-- MEMBRE -->
+<div id="membre" class="card hidden">
+<h3>👥 MEMBRES</h3>
+<div class="person">
+<img src="logo.jpg">
+<div><b>Membre 1</b><br><span class="badge">MEMBRE</span></div>
+</div>
+<div class="person">
+<img src="logo.jpg">
+<div><b>Membre 2</b><br><span class="badge">MEMBRE</span></div>
+</div>
+<p><i>Pour ajouter un Membre, envoie-moi son nom.</i></p>
+</div>
+
+<!-- ANNONCE -->
+<div id="annonce" class="card hidden">
+<h3>📢 ANNONCE</h3>
+<p id="listeAnnonce">Aucune annonce pour le moment.</p>
+<input id="titreAnnonce" placeholder="Écris l'annonce ici...">
+<button class="send" onclick="ajouterAnnonce()">Publier Annonce</button>
+</div>
+
+<!-- VOCAL ET SMS -->
+<div id="vocal" class="card hidden">
+<h3>🎤 VOCAL et SMS</h3>
+<p id="listeMsg">Aucun message.</p>
+<textarea id="msg" placeholder="Écris ton SMS ici..."></textarea>
+<p>🎤 Enregistre un vocal :</p>
+<input type="file" accept="audio/*">
+<button class="send" onclick="envoyerMsg()">Envoyer</button>
+</div>
+
 <script>
-let membres=JSON.parse(localStorage.getItem('nouri')||'[]');
-function sauver(){localStorage.setItem('nouri',JSON.stringify(membres));}
-async function lirePhoto(e){
-let f=e.target.files[0]; if(!f) return;
-document.getElementById('nomPhoto').innerText='Photo choisie : '+f.name;
-document.getElementById('statut').innerText='⏳ Lecture en cours...';
-try{
-let r=await Tesseract.recognize(f,'fra+eng'); let t=r.data.text;
-function ex(m){let a=t.match(new RegExp(m+"\\s*:\\s*([^\\n]+)","i")); return a?a[1].trim():"";}
-if(ex('Nom')) document.getElementById('nom').value=ex('Nom').replace(/[^A-Za-z ]/g,'');
-if(ex('Prénom')||ex('Prenom')) document.getElementById('prenom').value=(ex('Prénom')||ex('Prenom')).replace(/[^A-Za-z ]/g,'');
-let ne=t.match(/N[eé] le\s*:\s*([0-9\/]+)/i); if(ne) document.getElementById('naissance').value=ne[1];
-let te=t.match(/Contacte\s*:\s*([0-9 ]+)/i); if(te) document.getElementById('tel').value=te[1].trim();
-document.getElementById('statut').innerText='✅ Lecture finie ! Vérifie Matricule, puis AJOUTER.';
-}catch(e){document.getElementById('statut').innerText='Photo pas nette, reprends.';}
+function show(id){
+document.getElementById('agaji').classList.add('hidden');
+document.getElementById('membre').classList.add('hidden');
+document.getElementById('annonce').classList.add('hidden');
+document.getElementById('vocal').classList.add('hidden');
+document.getElementById(id).classList.remove('hidden');
 }
-document.getElementById('photoGalerie').addEventListener('change', lirePhoto);
-document.getElementById('photoCamera').addEventListener('change', lirePhoto);
-function effacer(){['nom','prenom','naissance','grade','matricule','carte','profession','tel','adresse','residence'].forEach(id=>document.getElementById(id).value='');document.getElementById('msg').innerText='Prêt pour le nouveau membre !';}
-function ajouter(){
-let m={nom:document.getElementById('nom').value.trim().toUpperCase(),prenom:document.getElementById('prenom').value.trim().toUpperCase(),naissance:document.getElementById('naissance').value,grade:document.getElementById('grade').value,matricule:document.getElementById('matricule').value.trim(),carte:document.getElementById('carte').value,profession:document.getElementById('profession').value,tel:document.getElementById('tel').value,adresse:document.getElementById('adresse').value,residence:document.getElementById('residence').value};
-if(!m.nom||!m.prenom){document.getElementById('msg').innerText='Mets Nom et Prénom';return;}
-if(!m.matricule){document.getElementById('msg').innerText='Mets le Matricule de la carte, ex: 001';return;}
-m.matricule=m.matricule.padStart(3,'0');
-let d=membres.find(x=>x.matricule===m.matricule);
-if(d){document.getElementById('msg').innerText='⚠️ Déjà enregistré : Matricule '+m.matricule+' = '+d.prenom+' '+d.nom;return;}
-membres.push(m); sauver(); document.getElementById('msg').innerText='✅ Ajouté ! Matricule '+m.matricule+' : '+m.prenom+' '+m.nom; effacer(); afficher();}
-function afficher(){
-let q=(document.getElementById('recherche').value||'').toUpperCase();
-document.getElementById('total').innerText='Total : '+membres.length+' membre(s)';
-let l=document.getElementById('liste');l.innerHTML='';
-membres.slice().sort((a,b)=>parseInt(a.matricule)-parseInt(b.matricule)).filter(m=>(m.matricule+' '+m.nom+' '+m.prenom+' '+m.carte).includes(q)).forEach(m=>{l.innerHTML+=`<div class="membre"><b>${m.matricule} - ${m.prenom} ${m.nom}</b><br>Né le: ${m.naissance} | Grade: ${m.grade}<br>N° Carte: ${m.carte} | Profession: ${m.profession}<br>Tél: ${m.tel}<br>Adresse: ${m.adresse} - Résidence: ${m.residence}</div>`;});
+function ajouterAnnonce(){
+let t=document.getElementById('titreAnnonce').value;
+if(t=="") return;
+document.getElementById('listeAnnonce').innerHTML += "<p>📢 "+t+"</p>";
+document.getElementById('titreAnnonce').value="";
+alert("Annonce publiée !");
 }
-function exporter(){
-if(membres.length==0){alert('Liste vide');return;}
-let txt='MATRICULE;NOM;PRENOM;NE LE;GRADE;CARTE;PROFESSION;TEL;ADRESSE;RESIDENCE\n'+membres.slice().sort((a,b)=>parseInt(a.matricule)-parseInt(b.matricule)).map(m=>[m.matricule,m.nom,m.prenom,m.naissance,m.grade,m.carte,m.profession,m.tel,m.adresse,m.residence].join(';')).join('\n');
-let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download='liste-nouri-islam.csv'; a.click();
-document.getElementById('msg').innerText='✅ Fichier téléchargé ! Envoie-le sur ton WhatsApp.';
+function envoyerMsg(){
+let m=document.getElementById('msg').value;
+if(m=="") return;
+document.getElementById('listeMsg').innerHTML += "<p>💬 "+m+"</p>";
+document.getElementById('msg').value="";
+alert("Message envoyé !");
 }
-afficher();
-</script></body></html>
+</script>
+
+</body>
+</html>
