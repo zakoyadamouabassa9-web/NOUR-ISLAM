@@ -3,3 +3,116 @@
 <div id="blocAnnonce"></div><script>let audioBase64="";try{let b=document.getElementById("blocAnnonce");b.style.padding="12px";b.style.background="#fff";b.innerHTML='<h3 style="text-align:center">📢 ANNONCES</h3><div id="listeAnnonce"></div><div id="formAnnonce" style="display:none;background:#eee;padding:10px;border-radius:10px;margin-top:10px"><input id="txtAnnonce" placeholder="Ecris ton annonce..." style="width:100%;padding:11px;border:1px solid #ddd;border-radius:8px"><br><br><button id="btnVocal" onclick="enregistrerVocal()" style="width:100%;padding:11px;background:#ffcc00;border:none;border-radius:8px;font-weight:bold">🎤 ENREGISTRER VOCAL</button><p id="vocalInfo" style="font-size:12px;text-align:center"></p><button onclick="envoyerAnnonce()" style="width:100%;padding:12px;background:#25d366;color:#fff;border:none;border-radius:8px;font-weight:bold">ENVOYER ANNONCE</button></div><p id="infoAnnonce" style="text-align:center;color:#666;font-size:12px"></p>';let check=setInterval(()=>{if(typeof monRole!=="undefined"){clearInterval(check);if(monRole==="Patron"||monRole==="Adjoint"||monRole==="Admis"){document.getElementById("formAnnonce").style.display="block"}else{document.getElementById("infoAnnonce").innerText="Tu es Membre : tu vois les annonces, tu ne peux pas envoyer."}if(typeof db!=="undefined"&&db){db.ref("annonces").on("value",s=>{let d=document.getElementById("listeAnnonce");d.innerHTML="";let v=s.val()||{};let arr=Object.values(v).reverse();if(arr.length===0)d.innerHTML="<p style='text-align:center;color:#888'>Aucune annonce pour le moment.</p>";arr.forEach(a=>{let div=document.createElement("div");div.style.cssText="background:#f9f9f9;padding:10px;margin:8px 0;border-radius:10px;border-left:5px solid #25d366";let h="<b>"+(a.par||"")+" - "+(a.role||"")+"</b><div>"+(a.texte||"")+"</div>";if(a.audio){h+='<br><audio controls src="'+a.audio+'" style="width:100%"></audio>'}div.innerHTML=h;d.appendChild(div)})})}}},500)}catch(e){}let rec=null,chunks=[];function enregistrerVocal(){if(rec&&rec.state==="recording"){rec.stop();document.getElementById("btnVocal").innerText="🎤 ENREGISTRER VOCAL";return}navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let blob=new Blob(chunks,{type:"audio/webm"});let r=new FileReader();r.onload=()=>{audioBase64=r.result;document.getElementById("vocalInfo").innerText="Vocal prêt ! Appuie sur ENVOYER."};r.readAsDataURL(blob)};rec.start();document.getElementById("btnVocal").innerText="⏹️ APPUIE POUR ARRÊTER";document.getElementById("vocalInfo").innerText="Enregistrement... parle maintenant."}).catch(()=>alert("Autorise le micro pour le vocal !"))}function envoyerAnnonce(){let t=document.getElementById("txtAnnonce").value.trim();if(!t&&!audioBase64){alert("Ecris une annonce ou fais un vocal !");return}if(typeof db==="undefined"||!db){alert("Mets ta clé APIKEY d'abord !");return}db.ref("annonces").push({texte:t,par:typeof monNom!=="undefined"?monNom:"",role:typeof monRole!=="undefined"?monRole:"",audio:audioBase64});document.getElementById("txtAnnonce").value="";audioBase64="";document.getElementById("vocalInfo").innerText="";alert("Annonce envoyée ! Tous les membres la voient.")}</script>
 <script>try{let sel=document.getElementById("typePersonne");if(sel){sel.innerHTML='<option value="Membre">Type : Membre</option><option value="AGAJI">Type : AGAJI</option>';}}catch(e){}function ajouter(){let a=document.getElementById("n2").value.trim(),b=document.getElementById("num").value.trim(),cc=document.getElementById("mat").value.trim();let tp=document.getElementById("typePersonne")?document.getElementById("typePersonne").value:"Membre";if(tp==="AGG")tp="AGAJI";if(!a){alert("Ecris le nom !");return}if(!cc){alert("Ecris le matricule !");return}if(typeof db==="undefined"||!db){alert("Mets ta clé APIKEY d'abord !");return}let peut=(typeof jePeuxAjouter!=="undefined"&&jePeuxAjouter)||(typeof monRole!=="undefined"&&monRole==="Patron");if(!peut){alert("Tu es Membre, tu ne peux pas ajouter.");return}db.ref("membres").once("value").then(s=>{let v=s.val()||{};for(let k in v){let m=v
 <script>function ecouter(){if(typeof db==="undefined"||!db){document.getElementById("liste").innerHTML="<p>Mets ta clé APIKEY.</p>";return}db.ref("roles").once("value").then(rs=>{let rolesMap=rs.val()||{};db.ref("membres").on("value",s=>{let d=document.getElementById("liste");d.innerHTML="";let v=s.val()||{};let n=0;for(let k in v){let m=v[k];n++;let div=document.createElement("div");div.className="card";let cleNom=m.nom.toLowerCase().trim().replace(/[^a-z0-9]/g,"_");let rolePers=rolesMap[cleNom]||"Membre";if(rolePers==="AGG")rolePers="AGAJI";let txt="<b>"+n+". "+m.nom+" - "+rolePers+"</b>";if(monRole==="Patron"){txt+="<div>Numero : "+(m.numero||"")+"</div><div>Matricule : "+(m.matricule||"")+"</div><div>Type : "+(m.type||"Membre")+"</div>";txt+="<br><button style='background:#ffcc00' onclick=\"nommer('"+m.nom.replace(/'/g,"")+"','Adjoint')\">Nommer AGAJI</button><button style='background:#25d366;color:#fff' onclick=\"nommer('"+m.nom.replace(/'/g,"")+"','Admis')\">Nommer Admis</button><br><button style='background:#e74c3c;color:#fff' onclick=\"retirer('"+m.nom.replace(/'/g,"")+"')\">Retirer Admis / AGAJI - il reste Membre</button><button style='background:#000;color:#fff' onclick=\"supprimerMembre('"+k+"','"+m.nom.replace(/'/g,"")+"')\">Supprimer du groupe</button>"}else if(monRole==="Adjoint"||monRole==="AGAJI"){txt+="<div>Numero : "+(m.numero||"")+"</div>"}div.innerHTML=txt;d.appendChild(div)}if(n===0)d.innerHTML="<p style='text-align:center;color:#888'>Aucun nom pour le moment.</p>"})})}function supprimerMembre(key,nom){if(monRole!=="Patron")return;if(confirm("Supprimer "+nom+" du groupe ? Il ne verra plus rien. C'est différent de Retirer Admis.")){db.ref("membres/"+key).remove();db.ref("roles/"+nom.toLowerCase().trim().replace(/[^a-z0-9]/g,"_")).remove();alert(nom+" supprimé du groupe.")}}function nommer(nom,role){if(monRole!=="Patron")return;db.ref("roles/"+nom.toLowerCase().trim().replace(/[^a-z0-9]/g,"_")).set(role);alert(nom+" est maintenant "+role+" ! Il peut entrer sans code.")}function retirer(nom){if(monRole!=="Patron")return;if(confirm("Retirer le pouvoir de "+nom+" ? Il va redevenir Membre, il reste dans le groupe, il voit les noms mais il ne peut plus ajouter.")){db.ref("roles/"+nom.toLowerCase().trim().replace(/[^a-z0-9]/g,"_")).remove();alert(nom+" est redevenu Membre. Il n'est plus Admis.")}}</script>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Groupe</title>
+<style>body{font-family:Arial;background:#f0f2f5;margin:0;padding:10px}h1{text-align:center;color:#25d366}.box{background:#fff;padding:15px;border-radius:12px;margin:10px 0;box-shadow:0 2px 5px #0002}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}button{padding:10px 12px;margin:3px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}.card{background:#fff;padding:12px;border-radius:10px;margin:8px 0;box-shadow:0 1px 3px #0002}.vert{background:#25d366;color:#fff}.jaune{background:#ffcc00}.rouge{background:#e74c3c;color:#fff}.noir{background:#000;color:#fff}.gris{background:#eee}.flex{display:flex;gap:10px}.flex>div{flex:1}small{color:#666}</style>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head><body>
+<h1>Mon Groupe</h1>
+
+<div id="login" class="box">
+<h3>Entrée</h3>
+<input id="nomEntree" placeholder="Ton nom">
+<input id="codeEntree" placeholder="Code Patron / AGAJI (Membre = laisse vide)">
+<button class="vert" onclick="entrer()">ENTRER</button>
+<p><small>Patron = code que tu choisis. AGAJI / Admis = entrent avec leur nom seulement, sans code, après que tu les as nommés.</small></p>
+</div>
+
+<div id="app" style="display:none">
+<div class="box">
+<b id="bonjour"></b><br><small id="monRoleTxt"></small><br>
+<button class="noir" onclick="location.reload()">Sortir</button>
+</div>
+
+<div id="zoneAjout" class="box" style="display:none">
+<h3>Ajouter une personne</h3>
+<input id="n2" placeholder="Nom complet">
+<input id="num" placeholder="Numéro WhatsApp ex: 90 00 00 00">
+<input id="mat" placeholder="Matricule">
+<select id="typePersonne"><option value="Membre">Type : Membre</option><option value="AGAJI">Type : AGAJI</option></select>
+<button class="vert" onclick="ajouter()">+ AJOUTER</button>
+<div id="inviteZone"></div>
+</div>
+
+<div class="flex">
+<div class="box" id="boxAgaji"><h3 style="background:#ffcc00;padding:8px;border-radius:8px">⭐ AGAJI</h3><div id="listeAgaji"></div></div>
+<div class="box" id="boxMembre"><h3 style="background:#e0e0e0;padding:8px;border-radius:8px">👥 MEMBRES</h3><div id="listeMembre"></div></div>
+</div>
+
+<div class="box">
+<h3>📢 Annonces - Message ou Vocal</h3>
+<input id="annonceTxt" placeholder="Écris ton annonce...">
+<button class="jaune" onclick="envoyerAnnonce()">Envoyer Message</button>
+<button class="vert" id="btnVocal" onclick="toggleVocal()">🎤 Enregistrer Vocal</button>
+<p id="vocalStat"></p>
+<div id="listeAnnonces"></div>
+</div>
+</div>
+
+<script>
+// --- METS TA CLE ICI ---
+var firebaseConfig={apiKey:"METS_TA_CLE_APIKEY_ICI",authDomain:"ton-projet.firebaseapp.com",databaseURL:"https://ton-projet-default-rtdb.firebaseio.com",projectId:"ton-projet",storageBucket:"ton-projet.appspot.com",messagingSenderId:"123456",appId:"1:123456:web:abc"};
+firebase.initializeApp(firebaseConfig);var db=firebase.database();
+var monNom="",monRole="Membre",jePeuxAjouter=false,mediaRec=null,chunks=[];
+function cleanNom(n){return n.toLowerCase().trim().replace(/[^a-z0-9]/g,"_")}
+function entrer(){
+  monNom=document.getElementById("nomEntree").value.trim();
+  var code=document.getElementById("codeEntree").value.trim();
+  if(!monNom){alert("Écris ton nom");return}
+  if(code==="1234"){monRole="Patron";jePeuxAjouter=true;ouvrir();return}
+  db.ref("roles/"+cleanNom(monNom)).once("value").then(s=>{
+    var r=s.val();
+    if(r){monRole=r;if(r==="AGAJI"||r==="Adjoint"||r==="Admis")jePeuxAjouter=true;ouvrir();}
+    else{monRole="Membre";jePeuxAjouter=false;ouvrir();}
+  });
+}
+function ouvrir(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("bonjour").innerText="Bonjour "+monNom;
+  document.getElementById("monRoleTxt").innerText="Ton rôle : "+monRole;
+  if(jePeuxAjouter)document.getElementById("zoneAjout").style.display="block";
+  ecouter();ecouterAnnonces();
+}
+function ajouter(){
+  var a=document.getElementById("n2").value.trim(),b=document.getElementById("num").value.trim(),cc=document.getElementById("mat").value.trim(),tp=document.getElementById("typePersonne").value;
+  if(!a){alert("Écris le nom !");return}
+  if(!cc){alert("Écris le matricule !");return}
+  if(!jePeuxAjouter){alert("Tu es Membre, tu ne peux pas ajouter.");return}
+  db.ref("membres").once("value").then(s=>{
+    var v=s.val()||{};
+    for(var k in v){var m=v[k];var t2=m.type==="AGG"?"AGAJI":m.type;if(m.matricule===cc&&t2===tp){alert("REFUSÉ ! Matricule "+cc+" déjà pris par un autre "+tp+" : "+m.nom);return}}
+    db.ref("membres").push({nom:a,numero:b,matricule:cc,type:tp,par:monNom});
+    var lien=window.location.href;
+    var numClean=b.replace(/[^0-9]/g,"");if(numClean.startsWith("0"))numClean="227"+numClean.substring(1);
+    var msg="Bonjour "+a+" ! Bienvenue dans notre application. Voici le lien pour entrer : "+lien+" Ton matricule : "+cc;
+    document.getElementById("inviteZone").innerHTML="<br><b>Envoyer à "+a+" :</b><br><a target='_blank' href='https://wa.me/"+numClean+"?text="+encodeURIComponent(msg)+"'><button class='vert'>📲 Envoyer WhatsApp</button></a> <a href='sms:"+numClean+"?body="+encodeURIComponent(msg)+"'><button class='jaune'>💬 Envoyer SMS</button></a>";
+    document.getElementById("n2").value="";document.getElementById("num").value="";document.getElementById("mat").value="";
+    alert("Ajouté ! "+a+" - "+tp+" - Matricule "+cc);
+  });
+}
+function ecouter(){
+  db.ref("roles").once("value").then(rs=>{
+    var rolesMap=rs.val()||{};
+    db.ref("membres").on("value",s=>{
+      var v=s.val()||{};var ag="",mb="",nA=0,nM=0;
+      for(var k in v){
+        var m=v[k];var rolePers=rolesMap[cleanNom(m.nom)]||"Membre";if(rolePers==="AGG")rolePers="AGAJI";
+        var estAgaji=(rolePers==="AGAJI"||rolePers==="Adjoint");
+        var txt="<div class='card' style='border-left:5px solid "+(estAgaji?"#ffcc00":"#25d366")+"'><b>"+m.nom+" - "+rolePers+"</b>";
+        if(monRole==="Patron"){txt+="<div>Numero : "+(m.numero||"")+"</div><div>Matricule : "+(m.matricule||"")+"</div><div>Type : "+(m.type||"Membre")+"</div>";
+        txt+="<br><button class='jaune' onclick=\"nommer('"+m.nom.replace(/'/g,"")+"','AGAJI')\">Nommer AGAJI</button><button class='vert' onclick=\"nommer('"+m.nom.replace(/'/g,"")+"','Admis')\">Nommer Admis</button><br><button class='rouge' onclick=\"retirer('"+m.nom.replace(/'/g,"")+"')\">Retirer Admis / AGAJI - il reste Membre</button><br><button class='noir' onclick=\"supprimerMembre('"+k+"','"+m.nom.replace(/'/g,"")+"')\">Supprimer du groupe</button>";}
+        else if(monRole==="AGAJI"||monRole==="Adjoint"){txt+="<div>Numero : "+(m.numero||"")+"</div>"}
+        txt+="</div>";
+        if(estAgaji){ag+=txt;nA++}else{mb+=txt;nM++}
+      }
+      document.getElementById("listeAgaji").innerHTML=nA?ag:"<p>Aucun AGAJI</p>";
+      document.getElementById("listeMembre").innerHTML=nM?mb:"<p>Aucun membre</p>";
+    });
+  });
+}
+function nommer(nom,role){if(monRole!=="Patron")return;db.ref("roles/"+cleanNom(nom)).set(role);alert(nom+" est maintenant "+role);}
+function retirer(nom){if(monRole!=="Patron")return;if(confirm("Retirer le pouvoir de "+nom+" ? Il redevient Membre, il reste dans le groupe.")){db.ref("roles/"+cleanNom(nom)).remove();alert(nom+" est redevenu Membre.");}}
+function supprimerMembre(key,nom){if(monRole!=="Patron")return;if(confirm("Supprimer "+nom+" du groupe
