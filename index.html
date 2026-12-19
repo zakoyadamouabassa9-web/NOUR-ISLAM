@@ -116,3 +116,16 @@ function ecouter(){
 function nommer(nom,role){if(monRole!=="Patron")return;db.ref("roles/"+cleanNom(nom)).set(role);alert(nom+" est maintenant "+role);}
 function retirer(nom){if(monRole!=="Patron")return;if(confirm("Retirer le pouvoir de "+nom+" ? Il redevient Membre, il reste dans le groupe.")){db.ref("roles/"+cleanNom(nom)).remove();alert(nom+" est redevenu Membre.");}}
 function supprimerMembre(key,nom){if(monRole!=="Patron")return;if(confirm("Supprimer "+nom+" du groupe
+<div id="mesBoutons" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button onclick="voir('AGAJI')" style="background:#25d366;color:#fff;padding:12px;border:0;border-radius:10px;font-weight:bold;flex:1">AGAJI</button>
+<button onclick="voir('MEMBRE')" style="background:#2196f3;color:#fff;padding:12px;border:0;border-radius:10px;font-weight:bold;flex:1">MEMBRE</button>
+<button onclick="voir('ANNONCE')" style="background:#e74c3c;color:#fff;padding:12px;border:0;border-radius:10px;font-weight:bold;flex:1">ANNONCE</button>
+</div>
+<div id="mesBoutons2" style="display:flex;gap:8px;margin:10px 0">
+<button onclick="voir('DEMANDES')" style="background:#ff9800;color:#fff;padding:12px;border:0;border-radius:10px;font-weight:bold;flex:1">DEMANDES</button>
+<button onclick="voir('ADMIS')" style="background:#9c27b0;color:#fff;padding:12px;border:0;border-radius:10px;font-weight:bold;flex:1">ADMIS</button>
+</div>
+<script>
+function voir(x){alert("Tu as cliqué : "+x)}
+let t=document.querySelector("h1");if(t&&t.innerText.includes("Mon Groupe")){t.style.display="none"}
+</script>
