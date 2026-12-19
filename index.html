@@ -26,6 +26,8 @@ body{font-family:Arial;margin:0;background:#f2f2f2;text-align:center}
 .edit{display:inline-block;background:#1a73e8;color:white;border:none;padding:6px 10px;border-radius:20px;font-size:13px;margin-top:4px;cursor:pointer}
 .delbtn{display:inline-block;background:#c00;color:white;border:none;padding:6px 10px;border-radius:20px;font-size:13px;margin-top:4px;cursor:pointer}
 .okbtn{display:inline-block;background:#0a7a42;color:white;border:none;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;margin-top:4px}
+.invbtn{display:inline-block;background:#25D366;color:white;border:none;padding:8px 12px;border-radius:20px;font-size:14px;margin-top:4px;cursor:pointer;font-weight:bold}
+.smsbtn{display:inline-block;background:#1a73e8;color:white;border:none;padding:8px 12px;border-radius:20px;font-size:14px;margin-top:4px;cursor:pointer;font-weight:bold}
 input,textarea,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 .send{background:#0a7a42;color:white;border:none;padding:12px;border-radius:10px;width:100%;font-weight:bold;margin-top:5px}
 .send2{background:#7b2ff7;color:white;border:none;padding:12px;border-radius:10px;width:100%;font-weight:bold;margin-top:5px}
@@ -44,7 +46,7 @@ audio{width:100%;margin-top:5px}
 <p><b>Tu n'as pas de code ? Demande :</b></p>
 <input id="demNom" placeholder="Ton Nom...">
 <input id="demPrenom" placeholder="Ton Prénom...">
-<input id="demNum" placeholder="Ton Numéro...">
+<input id="demNum" placeholder="Ton Numéro ex: 22790000000">
 <select id="demType"><option value="MEMBRE">Je suis MEMBRE</option><option value="AGAJI">Je suis AGAJI</option></select>
 <select id="demSexe"><option value="HOMME">Je suis un HOMME / Garçon</option><option value="FEMME">Je suis une FEMME / Fille</option></select>
 <button class="send2" onclick="demander()">📩 Demander un code au Chef</button>
@@ -91,10 +93,10 @@ audio{width:100%;margin-top:5px}
 <input id="nomAgaji" placeholder="Nom...">
 <input id="prenomAgaji" placeholder="Prénom...">
 <select id="sexeAgaji"><option value="HOMME">HOMME / Garçon</option><option value="FEMME">FEMME / Fille</option></select>
-<input id="numAgaji" placeholder="Numéro téléphone...">
+<input id="numAgaji" placeholder="Numéro ex: 22790000000">
 <input id="quartierAgaji" placeholder="Quartier...">
 <p>📷 Photo :</p><input type="file" id="photoAgaji" accept="image/*">
-<button class="send" id="btnAgaji" onclick="ajouterAgaji()">+ Ajouter Agaji</button>
+<button class="send" id="btnAgaji" onclick="ajouterAgaji()">+ Ajouter Agaji + Envoyer WhatsApp + SMS tout seul</button>
 <button class="send3 hidden" id="btnAnnulAgaji" onclick="annulerAgaji()">Annuler</button>
 </div>
 <div id="membre" class="card hidden">
@@ -105,10 +107,10 @@ audio{width:100%;margin-top:5px}
 <input id="nomMembre" placeholder="Nom...">
 <input id="prenomMembre" placeholder="Prénom...">
 <select id="sexeMembre"><option value="HOMME">HOMME / Garçon</option><option value="FEMME">FEMME / Fille</option></select>
-<input id="numMembre" placeholder="Numéro téléphone...">
+<input id="numMembre" placeholder="Numéro ex: 22790000000">
 <input id="quartierMembre" placeholder="Quartier...">
 <p>📷 Photo :</p><input type="file" id="photoMembre" accept="image/*">
-<button class="send" id="btnMembre" onclick="ajouterMembre()">+ Ajouter Membre</button>
+<button class="send" id="btnMembre" onclick="ajouterMembre()">+ Ajouter Membre + Envoyer WhatsApp + SMS tout seul</button>
 <button class="send3 hidden" id="btnAnnulMembre" onclick="annulerMembre()">Annuler</button>
 </div>
 <div id="annonce" class="card hidden">
@@ -141,101 +143,31 @@ let roleActuel="", sexeActuel="";
 let editAgajiIndex=-1, editMembreIndex=-1;
 function pad(n){ return String(n).padStart(3,'0'); }
 function trier(l){ return l.sort((a,b)=>a.matricule-b.matricule); }
-function peutVoir(p){
-if(roleActuel=="CHEF") return true;
-if(!p.sexe) return true;
-return p.sexe==sexeActuel;
-}
-function appliquerVisibilite(){
-let btnA=document.getElementById('btnAgajiMenu');
-let btnM=document.getElementById('btnMembreMenu');
-if(roleActuel=="CHEF"){ btnA.style.display='block'; btnM.style.display='block'; document.getElementById('agaji').classList.remove('hidden'); }
-else if(roleActuel=="AGAJI"){ btnA.style.display='block'; btnM.style.display='none'; document.getElementById('agaji').classList.remove('hidden'); document.getElementById('membre').classList.add('hidden'); }
-else if(roleActuel=="MEMBRE"){ btnA.style.display='none'; btnM.style.display='block'; document.getElementById('membre').classList.remove('hidden'); document.getElementById('agaji').classList.add('hidden'); }
-}
-function entrer(){
-let c=document.getElementById('codeEntree').value.trim();
-if(c==CODE_CHEF_PRINCIPAL){ entrerAdminDirect("Chef Principal"); return; }
-let ch=chefs.find(a=>a.code==c);
-if(ch){ entrerAdminDirect("Chef Adjoint : "+ch.nom); return; }
-let trouve=autorises.find(a=>a.code==c);
-if(!trouve) return alert("❌ Code faux ou pas encore accepté.");
-roleActuel=trouve.type||"MEMBRE"; sexeActuel=trouve.sexe||"HOMME";
-document.getElementById('lock').classList.add('hidden');
-document.getElementById('app').classList.remove('hidden');
-document.getElementById('quiEstLa').innerHTML="Bonjour "+trouve.nom+" "+trouve.prenom+" - "+roleActuel+" "+sexeActuel+" - Tu vois seulement : "+sexeActuel+" "+roleActuel;
-appliquerVisibilite(); afficher();
-}
-function entrerAdmin(){
-let c=document.getElementById('codeAdmin').value.trim();
-if(c==CODE_CHEF_PRINCIPAL){ entrerAdminDirect("Chef Principal"); return; }
-let ch=chefs.find(a=>a.code==c);
-if(ch){ entrerAdminDirect("Chef Adjoint : "+ch.nom); return; }
-return alert("❌ Code Chef faux");
-}
-function entrerAdminDirect(nom){
-roleActuel="CHEF"; sexeActuel="";
-document.getElementById('lock').classList.add('hidden');
-document.getElementById('app').classList.remove('hidden');
-document.getElementById('btnDemandes').style.display='block';
-document.getElementById('btnChefs').style.display='block';
-document.getElementById('quiEstLa').innerHTML="👑 Bonjour "+nom+" - Tu vois TOUT : HOMME + FEMME, AGAJI + MEMBRE";
-appliquerVisibilite(); afficher();
-}
+function peutVoir(p){ if(roleActuel=="CHEF") return true; if(!p.sexe) return true; return p.sexe==sexeActuel; }
+function appliquerVisibilite(){ let btnA=document.getElementById('btnAgajiMenu'); let btnM=document.getElementById('btnMembreMenu'); if(roleActuel=="CHEF"){ btnA.style.display='block'; btnM.style.display='block'; document.getElementById('agaji').classList.remove('hidden'); } else if(roleActuel=="AGAJI"){ btnA.style.display='block'; btnM.style.display='none'; document.getElementById('agaji').classList.remove('hidden'); document.getElementById('membre').classList.add('hidden'); } else if(roleActuel=="MEMBRE"){ btnA.style.display='none'; btnM.style.display='block'; document.getElementById('membre').classList.remove('hidden'); document.getElementById('agaji').classList.add('hidden'); } }
+function entrer(){ let c=document.getElementById('codeEntree').value.trim(); if(c==CODE_CHEF_PRINCIPAL){ entrerAdminDirect("Chef Principal"); return; } let ch=chefs.find(a=>a.code==c); if(ch){ entrerAdminDirect("Chef Adjoint : "+ch.nom); return; } let trouve=autorises.find(a=>a.code==c); if(!trouve) return alert("❌ Code faux ou pas encore accepté."); roleActuel=trouve.type||"MEMBRE"; sexeActuel=trouve.sexe||"HOMME"; document.getElementById('lock').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('quiEstLa').innerHTML="Bonjour "+trouve.nom+" "+trouve.prenom+" - "+roleActuel+" "+sexeActuel+" - Tu vois seulement : "+sexeActuel+" "+roleActuel; appliquerVisibilite(); afficher(); }
+function entrerAdmin(){ let c=document.getElementById('codeAdmin').value.trim(); if(c==CODE_CHEF_PRINCIPAL){ entrerAdminDirect("Chef Principal"); return; } let ch=chefs.find(a=>a.code==c); if(ch){ entrerAdminDirect("Chef Adjoint : "+ch.nom); return; } return alert("❌ Code Chef faux"); }
+function entrerAdminDirect(nom){ roleActuel="CHEF"; sexeActuel=""; document.getElementById('lock').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('btnDemandes').style.display='block'; document.getElementById('btnChefs').style.display='block'; document.getElementById('quiEstLa').innerHTML="👑 Bonjour "+nom+" - Tu vois TOUT : HOMME + FEMME, AGAJI + MEMBRE"; appliquerVisibilite(); afficher(); }
 function sortir(){ roleActuel=""; sexeActuel=""; document.getElementById('app').classList.add('hidden'); document.getElementById('lock').classList.remove('hidden'); document.getElementById('btnDemandes').style.display='none'; document.getElementById('btnChefs').style.display='none'; }
-function demander(){
-let nom=document.getElementById('demNom').value.trim();
-let prenom=document.getElementById('demPrenom').value.trim();
-let num=document.getElementById('demNum').value.trim();
-let type=document.getElementById('demType').value;
-let sexe=document.getElementById('demSexe').value;
-if(!nom||!prenom||!num) return alert("Écris Nom, Prénom et Numéro");
-demandes.push({nom,prenom,num,type,sexe,date:new Date().toLocaleString()});
-localStorage.setItem('demandes',JSON.stringify(demandes));
-document.getElementById('msgDemande').innerHTML='✅ Demande envoyée ! Tu es '+sexe+' '+type+'. Attends ton code.';
-document.getElementById('demNom').value=""; document.getElementById('demPrenom').value=""; document.getElementById('demNum').value="";
-}
-function accepterDemande(i){
-let d=demandes[i];
-let code='NOUR-'+Math.floor(1000+Math.random()*9000);
-autorises.push({nom:d.nom,prenom:d.prenom,num:d.num,type:d.type||"MEMBRE",sexe:d.sexe||"HOMME",code:code});
-demandes.splice(i,1);
-localStorage.setItem('demandes',JSON.stringify(demandes));
-localStorage.setItem('autorises',JSON.stringify(autorises));
-afficher();
-alert("✅ Accepté ! "+d.nom+" est "+d.sexe+" "+d.type+". Son code : "+code);
-}
+function demander(){ let nom=document.getElementById('demNom').value.trim(); let prenom=document.getElementById('demPrenom').value.trim(); let num=document.getElementById('demNum').value.trim(); let type=document.getElementById('demType').value; let sexe=document.getElementById('demSexe').value; if(!nom||!prenom||!num) return alert("Écris Nom, Prénom et Numéro"); demandes.push({nom,prenom,num,type,sexe,date:new Date().toLocaleString()}); localStorage.setItem('demandes',JSON.stringify(demandes)); document.getElementById('msgDemande').innerHTML='✅ Demande envoyée ! Tu es '+sexe+' '+type+'. Attends ton code.'; document.getElementById('demNom').value=""; document.getElementById('demPrenom').value=""; document.getElementById('demNum').value=""; }
+function nettoyerNum(n){ let x=n.replace(/[^0-9]/g,""); if(x.startsWith("0")) x="227"+x.substring(1); if(!x.startsWith("227") && x.length==8) x="227"+x; return x; }
+function texteInvitation(p, code){ return "Salam "+p.prenom+" "+p.nom+" 👋\n\nBienvenue dans NOUR-ISLAM.\nTu es : "+p.sexe+" "+p.type+"\n\n🔑 TON CODE POUR ENTRER : "+code+"\n\nOuvre l'application NOUR-ISLAM et écris ce code.\n\nNe donne ton code à personne.\n\n- Chef NOUR-ISLAM"; }
+function envoyerWhatsAppAuto(p, code){ let num=nettoyerNum(p.num||""); if(!num) return; window.open("https://wa.me/"+num+"?text="+encodeURIComponent(texteInvitation(p,code)),"_blank"); }
+function envoyerSMSAuto(p, code){ let num=nettoyerNum(p.num||""); if(!num) return; window.open("sms:"+num+"?body="+encodeURIComponent(texteInvitation(p,code)),"_blank"); }
+function envoyerLesDeux(p, code){ envoyerWhatsAppAuto(p, code); setTimeout(()=>{ if(confirm("WhatsApp est ouvert ?\n\nMaintenant on ouvre aussi le SMS, pour ceux qui n'ont pas WhatsApp.\n\nAppuie sur OK pour ouvrir le SMS.")){ envoyerSMSAuto(p, code); } },800); }
+function accepterDemande(i){ let d=demandes[i]; let code='NOUR-'+Math.floor(1000+Math.random()*9000); autorises.push({nom:d.nom,prenom:d.prenom,num:d.num,type:d.type||"MEMBRE",sexe:d.sexe||"HOMME",code:code}); demandes.splice(i,1); localStorage.setItem('demandes',JSON.stringify(demandes)); localStorage.setItem('autorises',JSON.stringify(autorises)); afficher(); alert("✅ Accepté ! WhatsApp va s'ouvrir tout seul, puis on te demandera pour ouvrir aussi le SMS."); setTimeout(()=>{ envoyerLesDeux({nom:d.nom,prenom:d.prenom,num:d.num,type:d.type,sexe:d.sexe}, code); },400); }
 function refuserDemande(i){ if(confirm("Refuser ?")){ demandes.splice(i,1); localStorage.setItem('demandes',JSON.stringify(demandes)); afficher(); } }
 function retirerAutorise(i){ if(confirm("Retirer ?")){ autorises.splice(i,1); localStorage.setItem('autorises',JSON.stringify(autorises)); afficher(); } }
-function ajouterChef(){
-let nom=document.getElementById('nomChef').value.trim();
-let code=document.getElementById('codeChef').value.trim();
-if(!nom||!code) return alert("Écris Nom et Code");
-if(code==CODE_CHEF_PRINCIPAL || chefs.some(c=>c.code==code)) return alert("Ce code existe déjà !");
-chefs.push({nom,code}); localStorage.setItem('chefs',JSON.stringify(chefs));
-document.getElementById('nomChef').value=""; document.getElementById('codeChef').value="";
-afficher(); alert("👑 Chef Adjoint ajouté !");
-}
+function renvoyerWhatsApp(i){ let a=autorises[i]; envoyerWhatsAppAuto(a, a.code); }
+function renvoyerSMS(i){ let a=autorises[i]; envoyerSMSAuto(a, a.code); }
+function ajouterChef(){ let nom=document.getElementById('nomChef').value.trim(); let code=document.getElementById('codeChef').value.trim(); if(!nom||!code) return alert("Écris Nom et Code"); if(code==CODE_CHEF_PRINCIPAL || chefs.some(c=>c.code==code)) return alert("Ce code existe déjà !"); chefs.push({nom,code}); localStorage.setItem('chefs',JSON.stringify(chefs)); document.getElementById('nomChef').value=""; document.getElementById('codeChef').value=""; afficher(); alert("👑 Chef Adjoint ajouté !"); }
 function supprimerChef(i){ if(confirm("Retirer ce Chef Adjoint ?")){ chefs.splice(i,1); localStorage.setItem('chefs',JSON.stringify(chefs)); afficher(); } }
-function afficher(){
-trier(agajis); trier(membres);
-let h1=""; agajis.forEach((p,i)=>{ if(!peutVoir(p)) return; let photo=p.photo||'logo.jpg'; let badgeSexe = p.sexe=="FEMME" ? '<span class="badge-f">FEMME</span>' : '<span class="badge-h">HOMME</span>'; h1+='<div class="person"><img src="'+photo+'"><div style="flex:1"><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat">Matricule '+pad(p.matricule)+'</span> <span class="badge-kaki">AGAJI</span> '+badgeSexe+'<br>📞 '+p.num+'<br>📍 '+p.quartier+'<br><a class="call" href="tel:'+p.num+'">📞 Appeler</a> <button class="edit" onclick="modifierAgaji('+i+')">✏️ Modifier</button> <button class="delbtn" onclick="suppAgaji('+i+')">❌ Supprimer</button></div></div>'; });
-document.getElementById('listeAgaji').innerHTML=h1||'<p>Aucun Agaji à voir pour toi.</p>';
-let h2=""; membres.forEach((p,i)=>{ if(!peutVoir(p)) return; let photo=p.photo||'logo.jpg'; let badgeSexe = p.sexe=="FEMME" ? '<span class="badge-f">FEMME</span>' : '<span class="badge-h">HOMME</span>'; h2+='<div class="person"><img src="'+photo+'"><div style="flex:1"><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat2">Matricule '+pad(p.matricule)+'</span> <span class="badge">MEMBRE</span> '+badgeSexe+'<br>📞 '+p.num+'<br>📍 '+p.quartier+'<br><a class="call2" href="tel:'+p.num+'">📞 Appeler</a> <button class="edit" onclick="modifierMembre('+i+')">✏️ Modifier</button> <button class="delbtn" onclick="suppMembre('+i+')">❌ Supprimer</button></div></div>'; });
-document.getElementById('listeMembre').innerHTML=h2||'<p>Aucun Membre à voir pour toi.</p>';
-let h3=""; annonces.forEach((a,i)=>{ h3+='<div class="msgbox">📢 <b>'+a+'</b><br><button class="delbtn" onclick="suppAnnonce('+i+')">❌ Supprimer</button></div>'; });
-document.getElementById('listeAnnonce').innerHTML=h3||'<p>Aucune annonce.</p>';
-let h4=""; msgs.forEach((m,i)=>{ h4+='<div class="msgbox">💬 '+m+'<br><button class="delbtn" onclick="suppMsg('+i+')">❌ Supprimer</button></div>'; });
-document.getElementById('listeMsg').innerHTML=h4||'<p>Aucun message.</p>';
-let hd=""; demandes.forEach((d,i)=>{ hd+='<div class="msgbox"><b>'+d.nom+' '+d.prenom+' - '+d.sexe+' '+d.type+'</b><br>📞 '+d.num+'<br>📅 '+d.date+'<br><button class="okbtn" onclick="accepterDemande('+i+')">✅ Accepter et créer code</button> <button class="delbtn" onclick="refuserDemande('+i+')">❌ Refuser</button></div>'; });
-document.getElementById('listeDemandes').innerHTML=hd||'<p>Aucune demande.</p>';
-let ha=""; autorises.forEach((a,i)=>{ ha+='<div class="msgbox"><b>'+a.nom+' '+a.prenom+' - '+(a.sexe||"HOMME")+' '+(a.type||"MEMBRE")+'</b><br>📞 '+a.num+'<br>🔑 Code : <b>'+a.code+'</b><br><button class="delbtn" onclick="retirerAutorise('+i+')">❌ Retirer</button></div>'; });
-document.getElementById('listeAutorises').innerHTML=ha||'<p>Personne autorisée.</p>';
-let hc='<div class="msgbox"><b>👑 Chef Principal : TOI</b><br>🔑 Code : 7748 - Tu vois TOUT</div>';
-chefs.forEach((c,i)=>{ hc+='<div class="msgbox"><b>👑 Chef Adjoint : '+c.nom+'</b><br>🔑 Code : <b>'+c.code+'</b> - Il voit TOUT<br><button class="delbtn" onclick="supprimerChef('+i+')">❌ Retirer</button></div>'; });
-document.getElementById('listeChefs').innerHTML=hc;
-}
-function show(id){
-if(roleActuel=="AGAJI" && id=="membre") return alert("Tu es AGAJI, tu ne peux pas voir les MEMBRES.");
-if(roleActuel=="MEMBRE" && id=="agaji") return alert("Tu es MEMBRE, tu ne peux pas voir les AGAJI.");
-['agaji','membre','annonce','vocal','demandes','chefs'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove
+function afficher(){ trier(agajis); trier(membres); let h1=""; agajis.forEach((p,i)=>{ if(!peutVoir(p)) return; let photo=p.photo||'logo.jpg'; let badgeSexe = p.sexe=="FEMME" ? '<span class="badge-f">FEMME</span>' : '<span class="badge-h">HOMME</span>'; h1+='<div class="person"><img src="'+photo+'"><div style="flex:1"><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat">Matricule '+pad(p.matricule)+'</span> <span class="badge-kaki">AGAJI</span> '+badgeSexe+'<br>📞 '+p.num+'<br>📍 '+p.quartier+'<br><a class="call" href="tel:'+p.num+'">📞 Appeler</a> <button class="edit" onclick="modifierAgaji('+i+')">✏️ Modifier</button> <button class="delbtn" onclick="suppAgaji('+i+')">❌ Supprimer</button></div></div>'; }); document.getElementById('listeAgaji').innerHTML=h1||'<p>Aucun Agaji à voir pour toi.</p>'; let h2=""; membres.forEach((p,i)=>{ if(!peutVoir(p)) return; let photo=p.photo||'logo.jpg'; let badgeSexe = p.sexe=="FEMME" ? '<span class="badge-f">FEMME</span>' : '<span class="badge-h">HOMME</span>'; h2+='<div class="person"><img src="'+photo+'"><div style="flex:1"><b>'+p.nom+' '+p.prenom+'</b><br><span class="mat2">Matricule '+pad(p.matricule)+'</span> <span class="badge">MEMBRE</span> '+badgeSexe+'<br>📞 '+p.num+'<br>📍 '+p.quartier+'<br><a class="call2" href="tel:'+p.num+'">📞 Appeler</a> <button class="edit" onclick="modifierMembre('+i+')">✏️ Modifier</button> <button class="delbtn" onclick="suppMembre('+i+')">❌ Supprimer</button></div></div>'; }); document.getElementById('listeMembre').innerHTML=h2||'<p>Aucun Membre à voir pour toi.</p>'; let h3=""; annonces.forEach((a,i)=>{ h3+='<div class="msgbox">📢 <b>'+a+'</b><br><button class="delbtn" onclick="suppAnnonce('+i+')">❌ Supprimer</button></div>'; }); document.getElementById('listeAnnonce').innerHTML=h3||'<p>Aucune annonce.</p>'; let h4=""; msgs.forEach((m,i)=>{ h4+='<div class="msgbox">💬 '+m+'<br><button class="delbtn" onclick="suppMsg('+i+')">❌ Supprimer</button></div>'; }); document.getElementById('listeMsg').innerHTML=h4||'<p>Aucun message.</p>'; let hd=""; demandes.forEach((d,i)=>{ hd+='<div class="msgbox"><b>'+d.nom+' '+d.prenom+' - '+d.sexe+' '+d.type+'</b><br>📞 '+d.num+'<br>📅 '+d.date+'<br><button class="okbtn" onclick="accepterDemande('+i+')">✅ Accepter + WhatsApp + SMS tout seul</button> <button class="delbtn" onclick="refuserDemande('+i+')">❌ Refuser</button></div>'; }); document.getElementById('listeDemandes').innerHTML=hd||'<p>Aucune demande.</p>'; let ha=""; autorises.forEach((a,i)=>{ ha+='<div class="msgbox"><b>'+a.nom+' '+a.prenom+' - '+(a.sexe||"HOMME")+' '+(a.type||"MEMBRE")+'</b><br>📞 '+a.num+'<br>🔑 Code : <b>'+a.code+'</b><br><button class="invbtn" onclick="renvoyerWhatsApp('+i+')">📩 Renvoyer WhatsApp</button> <button class="smsbtn" onclick="renvoyerSMS('+i+')">💬 Renvoyer SMS</button> <button class="delbtn" onclick="retirerAutorise('+i+')">❌ Retirer</button></div>'; }); document.getElementById('listeAutorises').innerHTML=ha||'<p>Personne autorisée.</p>'; let hc='<div class="msgbox"><b>👑 Chef Principal : TOI</b><br>🔑 Code : 7748 - Tu vois TOUT</div>'; chefs.forEach((c,i)=>{ hc+='<div class="msgbox"><b>👑 Chef Adjoint : '+c.nom+'</b><br>🔑 Code : <b>'+c.code+'</b> - Il voit TOUT<br><button class="delbtn" onclick="supprimerChef('+i+')">❌ Retirer</button></div>'; }); document.getElementById('listeChefs').innerHTML=hc; }
+function show(id){ if(roleActuel=="AGAJI" && id=="membre") return alert("Tu es AGAJI, tu ne peux pas voir les MEMBRES."); if(roleActuel=="MEMBRE" && id=="agaji") return alert("Tu es MEMBRE, tu ne peux pas voir les AGAJI."); ['agaji','membre','annonce','vocal','demandes','chefs'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+function lirePhoto(input,cb){ let f=input.files[0]; if(!f) return cb(''); let r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f); }
+function modifierAgaji(i){ let p=agajis[i]; editAgajiIndex=i; document.getElementById('matriculeAgaji').value=p.matricule; document.getElementById('nomAgaji').value=p.nom; document.getElementById('prenomAgaji').value=p.prenom; document.getElementById('sexeAgaji').value=p.sexe||"HOMME"; document.getElementById('numAgaji').value=p.num; document.getElementById('quartierAgaji').value=p.quartier; document.getElementById('titreFormAgaji').innerHTML='<b>✏️ Modifier Agaji '+pad(p.matricule)+'</b>'; document.getElementById('btnAgaji').innerText='✅ Enregistrer'; document.getElementById('btnAnnulAgaji').classList.remove('hidden'); }
+function annulerAgaji(){ editAgajiIndex=-1; document.getElementById('matriculeAgaji').value=""; document.getElementById('nomAgaji').value=""; document.getElementById('prenomAgaji').value=""; document.getElementById('numAgaji').value=""; document.getElementById('quartierAgaji').value=""; document.getElementById('btnAgaji').innerText='+ Ajouter Agaji + Envoyer WhatsApp + SMS tout seul'; document.getElementById('titreFormAgaji').innerHTML='<b>Ajouter un Agaji</b>'; document.getElementById('btnAnnulAgaji').classList.add('hidden'); }
+function modifierMembre(i){ let p=membres[i]; editMembreIndex=i; document.getElementById('matriculeMembre').value=p.matricule; document.getElementById('nomMembre').value=p.nom; document.getElementById('prenomMembre').value=p.prenom; document.getElementById('sexeMembre').value=p.sexe||"HOMME"; document.getElementById('numMembre').value=p.num; document.getElementById('quartierMembre').value=p.quartier; document.getElementById('titreFormMembre').innerHTML='<b>✏️ Modifier Membre '+pad(p.matricule)+'</b>'; document.getElementById('btnMembre').innerText='✅ Enregistrer'; document.getElementById('btnAnnulMembre').classList.remove('hidden'); }
+function annulerMembre(){ editMembreIndex=-1; document.getElementById('matriculeMembre').value=""; document.getElementById('nomMembre').value=""; document.getElementById('prenomMembre').value=""; document.getElementById('numMembre').value=""; document.getElementById('quartierMembre').value=""; document.getElementById('btnMembre').innerText='+ Ajouter Membre + Envoyer WhatsApp + SMS tout seul'; document.getElementById('titreFormMembre').innerHTML='<b>Ajouter un Membre</b>'; document.getElementById('btnAnnulMembre').classList.add('hidden'); }
+function ajouterAgaji(){ let matricule=parseInt(document.getElementById('matriculeAgaji').value); let nom=document.getElementById('nomAgaji').value.trim(); let prenom=document.getElementById('prenomAgaji').value.trim(); let sexe=document.getElementById('sexeAgaji').value; let num=document.getElementById('numAgaji').value.trim(); let quartier=document.getElementById('quartierAgaji').value.trim(); if(!matricule||matricule<1||matricule>100) return alert("Matricule 1 à 100"); if(!nom||!prenom) return alert("Écris Nom et Prénom"); if(!num) return alert("Écris son numéro, sinon on ne peut pas lui envoyer"); if(agajis.some((p,idx)=>idx!==editAgajiIndex && p.matricule==matricule)) return alert("⚠️ Ce Matricule AGAJI existe déjà !"); lirePhoto(document.getElementById('photoAgaji'), function(photo){ let old = editAgajiIndex>=0 ? agajis[editAgajiIndex].photo : ''; let fp = photo||old||''; let code='NOUR-'+Math.floor(1000+Math.random()*9000); if(editAgajiIndex>=0){ agajis[editAgajiIndex]={matricule,nom,prenom,sexe,num,quartier,photo:fp}; alert("✅ Modifié !"); } else { agajis.push({matricule,nom,prenom,sexe,num,quartier,photo:fp}); if(!autorises.some(a=>a.num==num)) autorises.push({nom,prenom,num,type:"AGAJI",sexe,code}); localStorage.setItem('autorises',JSON.stringify(autorises)); localStorage.setItem('agajis',JSON.stringify(agajis)); document.getElementById('photoAgaji').value=""; annulerAgaji(); afficher(); alert("✅ Agaji ajouté ! WhatsApp va s'ouvrir, puis SMS aussi."); setTimeout(()=>{ envoyerLesDeux({nom,prenom,num,type:"AGAJI",sexe}, code); },400); return; } localStorage.setItem('agajis',JSON.stringify(agajis)); document.getElementById('photoAgaji').value=""; annulerAgaji(); afficher(); }); }
+function ajouterMembre(){ let matricule=parseInt(document.getElementById('matriculeMembre').value); let nom=document.getElementById('nomMembre').value.trim(); let prenom=document.getElementById('prenomMembre').value.trim(); let sexe=document.getElementById('sexeMembre').value; let num=document.getElementById('numMembre').value.trim(); let quartier=document.getElementById('quartierMembre').value.trim(); if(!matricule||matricule<1||matricule>100) return alert("Matricule 1 à 100"); if(!nom||!prenom) return alert("Écris Nom et Prénom"); if(!num) return alert("Écris son numéro, sinon on ne peut pas lui envoyer"); if(membres.some((p,idx)=>idx!==editMembreIndex && p.matricule==matricule)) return alert("⚠️ Ce Matricule MEMBRE existe déjà !"); lirePhoto(document.getElementById('photoMembre'), function(photo){ let old = editMembreIndex>=0 ? membres[editMembreIndex].photo : ''; let fp = photo||old||''; let code='NOUR-'+Math.floor(1000+Math.random()*9000); if(editMembreIndex>=0){ membres[editMembreIndex]={matricule,nom,prenom,sexe,num,quartier,photo:fp}; alert("✅ Modifié !"); } else { membres.push({matricule
