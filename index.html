@@ -99,6 +99,7 @@ audio{width:100%;margin-top:5px}
 <button class="send3 hidden" id="btnStop" onclick="stopVocal()">⏹️ Arrêter et Envoyer le Vocal</button>
 </div>
 <script>
+const LIEN_APP = "https://TON-LIEN-ICI";
 let agajis = JSON.parse(localStorage.getItem('agajis')||'[]');
 let membres = JSON.parse(localStorage.getItem('membres')||'[]');
 let annonces = JSON.parse(localStorage.getItem('annonces')||'[]');
@@ -106,7 +107,7 @@ let msgs = JSON.parse(localStorage.getItem('msgs')||'[]');
 function pad(n){ return String(n).padStart(3,'0'); }
 function trier(l){ return l.sort((a,b)=>a.matricule-b.matricule); }
 function nettoyerNum(n){ let x=(n||"").replace(/[^0-9]/g,""); if(x.startsWith("0")) x="227"+x.substring(1); if(!x.startsWith("227") && x.length==8) x="227"+x; return x; }
-function texteBienvenue(p){ return "Salam "+p.prenom+" "+p.nom+" 👋\n\nBienvenue dans NOUR-ISLAM.\nTu es : "+p.sexe+" "+p.type+"\n\nTu es ajouté dans l'application NOUR-ISLAM.\n\n- Chef NOUR-ISLAM"; }
+function texteBienvenue(p){ return "السلام عليكم ورحمة الله وبركاته "+p.prenom+" "+p.nom+" 👋\n\nBienvenue dans NOUR-ISLAM.\nTu es : "+p.sexe+" "+p.type+"\n\nTu es ajouté dans l'application NOUR-ISLAM.\n\n👉 Ouvre l'application ici :\n"+LIEN_APP+"\n\nAppuie sur le lien pour entrer.\n\n- Chef NOUR-ISLAM"; }
 function envoyerLesDeux(p){ let num=nettoyerNum(p.num); if(!num) return; window.open("https://wa.me/"+num+"?text="+encodeURIComponent(texteBienvenue(p)),"_blank"); setTimeout(()=>{ if(confirm("WhatsApp est ouvert ?\n\nOn ouvre aussi le SMS pour ceux qui n'ont pas WhatsApp ?\n\nAppuie sur OK.")){ window.open("sms:"+num+"?body="+encodeURIComponent(texteBienvenue(p)),"_blank"); } },800); }
 function afficher(){
 trier(agajis); trier(membres);
