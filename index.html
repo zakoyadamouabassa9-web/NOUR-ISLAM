@@ -1,152 +1,52 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NOUR-ISLAM</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f3d2e;color:#fff}
-.top{text-align:center;padding:12px;background:#0a2e22;position:sticky;top:0;z-index:9}
-.top img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid gold;background:#fff}
-.top h1{margin:5px 0 0;color:gold;font-size:26px}.top p{margin:2px;color:#ffe98a;font-size:12px;letter-spacing:2px}
-.box{padding:12px}.card{background:#fff;color:#111;border-radius:14px;padding:12px;margin-bottom:12px}
-input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
-button{border:0;border-radius:10px;padding:11px 10px;font-weight:700;cursor:pointer}
-.b1{background:#0f3d2e;color:#fff;width:100%}.b2{background:gold;color:#111;width:100%}.b3{background:#eee;width:100%}
-.row{display:flex;gap:8px}.row button{flex:1}
-.pill{display:inline-block;background:#ffe9a8;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.memb{background:#f7f7f7;border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0}
-.memb b{font-size:17px}.small{font-size:13px;color:#555}
-.ann{background:#e8f5e9;border-left:5px solid #25D366;border-radius:10px;padding:10px;margin:8px 0;color:#111}
-.ann.agaji{background:#fff3e0;border-left-color:#ff9800}
-.wa{position:fixed;bottom:12px;left:12px;right:12px;background:#fff;border-radius:20px;padding:10px;display:flex;gap:10px;justify-content:space-around;box-shadow:0 5px 20px #0005;z-index:20}
-.wa button{width:56px;height:56px;border-radius:50%;font-size:24px;background:#eee}
-.wa .mic{background:#25D366;color:#fff}.wa .cam{background:#9e9e9e;color:#fff}.wa .msg{background:#fff;border:2px solid #ddd}.wa .loc{background:#2196F3;color:#fff}
-.hidden{display:none}.topbtn{font-size:12px;padding:6px 8px;background:#ffffff22;color:#fff}
-</style></head>
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOUR-ISLAM</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f3d2e;color:#fff}.top{text-align:center;padding:10px;background:#0a2e22}.top img{width:85px;height:85px;border-radius:50%;object-fit:cover;border:3px solid gold}.top h1{margin:4px;color:gold}.box{padding:10px}.card{background:#fff;color:#111;border-radius:12px;padding:10px;margin-bottom:10px}input,select,textarea{width:100%;padding:10px;margin:4px 0;border:1px solid #ccc;border-radius:9px}button{border:0;border-radius:9px;padding:10px;font-weight:700}.b1{background:#0f3d2e;color:#fff;width:100%}.b2{background:gold;width:100%}.b3{background:#eee;width:100%}.row{display:flex;gap:6px}.row button{flex:1}.memb{background:#f7f7f7;border:1px solid #ddd;border-radius:10px;padding:8px;margin:6px 0}.ann{background:#e8f5e9;border-left:5px solid #25D366;border-radius:8px;padding:8px;margin:6px 0;color:#111}.wa{position:fixed;bottom:10px;left:10px;right:10px;background:#fff;border-radius:18px;padding:8px;display:flex;gap:8px;justify-content:space-around}.wa button{width:54px;height:54px;border-radius:50%;font-size:22px}.hidden{display:none}.tb{font-size:12px;padding:6px;background:#ffffff22;color:#fff}</style></head>
 <body>
-<div class="top">
-<img id="logoImg" src="" onerror="this.src='https://via.placeholder.com/90?text=NI'">
-<h1>NOUR-ISLAM</h1><p>LIDDAWA WA TARBIYA</p>
-<div style="margin-top:8px"><button class="topbtn" onclick="repair()">🔄 Réparer</button>
-<button class="topbtn" onclick="showTrash()">🗑️ Corbeille (<span id="trashCount">0</span>)</button>
-<button class="topbtn" onclick="logout()">Sortir</button></div>
-</div>
+<div class="top"><img id="lg" src="https://via.placeholder.com/85?text=NI"><h1>NOUR-ISLAM</h1><small>LIDDAWA WA TARBIYA</small><br><br>
+<button class="tb" onclick="location.reload()">🔄 Réparer</button> <button class="tb" onclick="showTrash()">🗑️ Corbeille (<span id="tc">0</span>)</button> <button class="tb" onclick="location.reload()">Sortir</button></div>
 
-<div class="box" id="login">
-<div class="card"><h2 style="text-align:center">Bienvenue</h2>
-<p style="text-align:center">Patron : code seulement<br>Les autres : nom seulement</p>
-<button class="b1" onclick="showLogin('patron')">Je suis PATRON</button><br><br>
-<button class="b2" onclick="showLogin('membre')">Je suis MEMBRE / AGAJI</button>
-<div id="loginPatron" class="hidden">
-<input type="password" id="codeInput" placeholder="Code Patron ••••" inputmode="numeric">
-<button class="b1" onclick="loginPatron()">Entrer comme Patron</button>
-<p class="small">Code actuel : 9674 - tu peux le changer après dans Profil Patron</p></div>
-<div id="loginMembre" class="hidden">
-<input id="nameInput" placeholder="Ton nom tel qu'enregistré">
-<button class="b2" onclick="loginMembre()">Entrer</button></div>
-</div></div>
+<div class="box" id="login"><div class="card"><center><h2>Bienvenue</h2>Patron = code seulement<br>Autres = nom seulement</center><br>
+<button class="b1" onclick="L('p')">Je suis PATRON</button><br><br><button class="b2" onclick="L('m')">Je suis MEMBRE / AGAJI</button>
+<div id="lp" class="hidden"><input type="password" id="ci" placeholder="Code ••••"><button class="b1" onclick="loginP()">Entrer Patron</button></div>
+<div id="lm" class="hidden"><input id="ni2" placeholder="Ton nom"><button class="b2" onclick="loginM()">Entrer</button></div></div></div>
 
-<div class="box hidden" id="app">
-<div class="card"><b id="who"></b> <span class="pill" id="roleTxt"></span>
-<div id="patronBtns" class="hidden" style="margin-top:10px">
-<button class="b1" onclick="filter='AGAJI';render()">1 - AGAJI</button><br><br>
-<button class="b2" onclick="filter='MEMBRE';render()">2 - MEMBRE</button><br><br>
-<button class="b3" onclick="filter='TOUT';render()">Tout voir</button></div>
-<div id="patronTools" class="hidden">
-<hr><b>Profil / Logo</b><br>
-<input type="file" id="logoFile" accept="image/*" onchange="changeLogo(this)">
-<input type="password" id="newCode" placeholder="Nouveau code Patron">
-<button class="b2" onclick="changeCode()">Changer mon code</button><br><br>
-<button class="b3" onclick="showAdmins()">👥 Gérer les Admins / Admis</button>
-</div></div>
+<div class="box hidden" id="app"><div class="card"><b id="who"></b> <span id="rt"></span>
+<div id="pb" class="hidden"><br><button class="b1" onclick="F='AGAJI';R()">1 - AGAJI</button><br><br><button class="b2" onclick="F='MEMBRE';R()">2 - MEMBRE</button><br><br><button class="b3" onclick="F='TOUT';R()">Tout voir</button></div>
+<div id="pt" class="hidden"><hr><b>Profil / Logo</b><input type="file" accept="image/*" onchange="chLogo(this)"><input type="password" id="nc" placeholder="Nouveau code"><button class="b2" onclick="chCode()">Changer code</button><br><br><button class="b3" onclick="showAd()">👥 Gérer Admins</button></div></div>
 
-<div id="adminBox" class="card hidden"><h3>Admins / Admis</h3><div id="adminList"></div>
-<input id="adminName" placeholder="Nom de l'admin"><input id="adminNum" placeholder="Numéro admin">
-<button class="b1" onclick="addAdmin()">+ Ajouter Admin</button>
-<button class="b3" onclick="hideAdmins()">Fermer</button></div>
+<div id="ab" class="card hidden"><h3>Admins</h3><div id="al"></div><input id="an" placeholder="Nom admin"><input id="au" placeholder="Numéro"><button class="b1" onclick="addAd()">+ Ajouter Admin</button><button class="b3" onclick="document.getElementById('ab').classList.add('hidden')">Fermer</button></div>
+<div id="add" class="card hidden"><h3>Ajouter</h3><input id="fn" placeholder="Nom"><input id="fu" placeholder="Numéro WhatsApp"><input id="fm" placeholder="Matricule 001-200"><select id="ft"><option>AGAJI</option><option>MEMBRE</option></select><button class="b1" onclick="addM()">Enregistrer</button></div>
+<div class="card"><h3>📢 Annonces</h3><div id="anL"></div><div id="af" class="hidden"><textarea id="at" placeholder="Écrire SMS..."></textarea><input type="file" id="ap" accept="image/*"><button class="b1" onclick="sendA('MEMBRE')">Envoyer à TOUT LE MONDE</button><br><br><button class="b2" onclick="sendA('AGAJI')">Envoyer à AGAJI SEULEMENT</button></div></div>
+<div class="card"><h3>👥 Personnes (<span id="cnt">0</span>)</h3><div id="list"></div></div>
+<div id="tb2" class="card hidden"><h3>🗑️ Corbeille</h3><p>Supprimé va ici. Tu peux ramener ou supprimer définitivement si tu veux toi-même.</p><div id="tl"></div><button class="b3" onclick="document.getElementById('tb2').classList.add('hidden')">Fermer</button></div><div style="height:80px"></div></div>
 
-<div id="addBox" class="card hidden"><h3>Ajouter une personne</h3>
-<input id="fNom" placeholder="Nom"><input id="fNum" placeholder="Numéro WhatsApp ex: 22790...">
-<input id="fMat" placeholder="Matricule 001 à 200" inputmode="numeric">
-<select id="fType"><option>AGAJI</option><option>MEMBRE</option></select>
-<button class="b1" onclick="addMember()">Enregistrer</button></div>
-
-<div class="card"><h3>📢 Annonces</h3><div id="annList"></div>
-<div id="annForm" class="hidden"><textarea id="annText" placeholder="Écrire annonce SMS..."></textarea>
-<input type="file" id="annPhoto" accept="image/*"><br>
-<button class="b1" onclick="sendAnn('MEMBRE')">Envoyer à TOUT LE MONDE</button><br><br>
-<button class="b2" onclick="sendAnn('AGAJI')">Envoyer à AGAJI SEULEMENT</button></div>
-<p class="small" id="annNote">Membre : tu vois les annonces, tu ne peux pas envoyer.</p></div>
-
-<div class="card"><h3>👥 Personnes (<span id="count">0</span>)</h3><div id="list"></div></div>
-
-<div id="trashBox" class="card hidden"><h3>🗑️ Corbeille</h3><p class="small">Ici les personnes supprimées ne disparaissent pas tout de suite. Tu peux les ramener, ou les supprimer définitivement si tu veux toi-même.</p><div id="trashList"></div><button class="b3" onclick="hideTrash()">Fermer Corbeille</button></div>
-
-<div style="height:90px"></div></div>
-
-<div class="wa hidden" id="waBar">
-<button class="mic" title="Vocal" onmousedown="startRec()" onmouseup="stopRec()" ontouchstart="startRec()" ontouchend="stopRec()">🎤</button>
-<button class="cam" onclick="document.getElementById('annPhoto').click()">📷</button>
-<button class="loc" onclick="sendLocation()">📍</button>
-<button class="msg" onclick="focusMsg()">💬</button>
-</div>
+<div class="wa hidden" id="wb"><button style="background:#25D366;color:#fff" onmousedown="sR()" onmouseup="eR()" ontouchstart="sR()" ontouchend="eR()">🎤</button><button style="background:#9e9e9e;color:#fff" onclick="document.getElementById('ap').click()">📷</button><button style="background:#2196F3;color:#fff" onclick="sL()">📍</button><button onclick="document.getElementById('at').focus()">💬</button></div>
 
 <script>
-let members=JSON.parse(localStorage.getItem("ni")||"[]");
-let anns=JSON.parse(localStorage.getItem("na")||"[]");
-let admins=JSON.parse(localStorage.getItem("ad")||"[]");
-let trash=JSON.parse(localStorage.getItem("ni_trash")||"[]");
-let code=localStorage.getItem("codeP")||"9674";
-let logo=localStorage.getItem("logo")||"";
-let me=null,myRole="",filter="TOUT";
-if(logo) document.getElementById("logoImg").src=logo;
-function save(){localStorage.setItem("ni",JSON.stringify(members));localStorage.setItem("na",JSON.stringify(anns));localStorage.setItem("ad",JSON.stringify(admins));localStorage.setItem("ni_trash",JSON.stringify(trash));localStorage.setItem("codeP",code);if(logo)localStorage.setItem("logo",logo);}
-function repair(){location.reload();} // Réparer = seulement recharger, n'efface JAMAIS personnes, logo, code
-function showLogin(t){document.getElementById("loginPatron").classList.toggle("hidden",t!="patron");document.getElementById("loginMembre").classList.toggle("hidden",t!="membre");}
-function loginPatron(){if(document.getElementById("codeInput").value==code){me={nom:"PATRON"};myRole="PATRON";enter();}else alert("Code faux");}
-function loginMembre(){let n=document.getElementById("nameInput").value.trim().toLowerCase();let f=members.find(m=>m.nom.toLowerCase()==n);if(f){me=f;myRole=admins.find(a=>a.nom.toLowerCase()==n)?"ADMIS":"MEMBRE";enter();}else alert("Nom pas trouvé. Demande au Patron de t'enregistrer.");}
-function enter(){document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("who").textContent="Bonjour "+me.nom;document.getElementById("roleTxt").textContent=myRole;
-if(myRole=="PATRON"){document.getElementById("patronBtns").classList.remove("hidden");document.getElementById("patronTools").classList.remove("hidden");document.getElementById("addBox").classList.remove("hidden");}
-if(myRole=="ADMIS"){document.getElementById("addBox").classList.remove("hidden");}
-if(myRole=="PATRON"||myRole=="ADMIS"){document.getElementById("annForm").classList.remove("hidden");document.getElementById("annNote").classList.add("hidden");document.getElementById("waBar").classList.remove("hidden");}
-render();}
-function logout(){location.reload();}
-function changeLogo(inp){let r=new FileReader();r.onload=e=>{logo=e.target.result;document.getElementById("logoImg").src=logo;save();alert("Logo changé, il reste pour toujours");};r.readAsDataURL(inp.files[0]);}
-function changeCode(){let n=document.getElementById("newCode").value;if(n.length>=4){code=n;save();alert("Code changé");}else alert("Mets 4 chiffres au moins");}
-function addMember(){let nom=document.getElementById("fNom").value.trim();let num=document.getElementById("fNum").value.trim();let mat=document.getElementById("fMat").value.trim().padStart(3,"0");let type=document.getElementById("fType").value;
-if(!nom||!mat) return alert("Mets Nom + Matricule");
-if(members.find(m=>m.mat==mat && m.type==type)) return alert("Ce matricule existe déjà pour "+type+" ! Un AGAJI peut avoir le même matricule qu'un MEMBRE, mais pas 2 "+type);
-members.push({nom,num,mat,type});members.sort((a,b)=>a.mat.localeCompare(b.mat));save();render();alert("Enregistré. Le système le garde lui-même.");document.getElementById("fNom").value="";document.getElementById("fNum").value="";document.getElementById("fMat").value="";}
-function render(){
-document.getElementById("trashCount").textContent=trash.length;
-let list=document.getElementById("list");list.innerHTML="";let shown=members.filter(m=>filter=="TOUT"||m.type==filter);
-document.getElementById("count").textContent=shown.length;
-shown.forEach((m,i)=>{let idx=members.indexOf(m);let showNum=(myRole=="PATRON"||myRole=="ADMIS");
-let d=document.createElement("div");d.className="memb";
-d.innerHTML="<b>"+m.nom+"</b> <span class='pill'>"+m.type+" - "+m.mat+"</span><br><span class='small'>"+(showNum?m.num:"Numéro caché - Membres voient noms seulement")+"</span><br>";
-if(myRole=="PATRON"||myRole=="ADMIS"){let a=document.createElement("div");a.className="row";a.style.marginTop="8px";
-a.innerHTML="<button onclick=\"callNum('"+m.num+"')\">📞 Appeler</button><button onclick=\"waNum('"+m.num+"')\" style='background:#25D366;color:#fff'>WhatsApp</button>";
-if(myRole=="PATRON")a.innerHTML+="<button onclick=\"moveMember("+idx+")\">↔ Déplacer</button><button onclick=\"editMember("+idx+")\">✏️</button><button onclick=\"makeAdmis("+idx+")\">⭐ Admis</button><button onclick=\"toTrash("+idx+")\" style='background:#ffcccc'>🗑️</button>";
-d.appendChild(a);}
-list.appendChild(d);});
-let al=document.getElementById("annList");al.innerHTML="";
-anns.slice().reverse().forEach(a=>{if(a.target=="AGAJI" && myRole=="MEMBRE" && me.type!="AGAJI") return;let d=document.createElement("div");d.className="ann "+(a.target=="AGAJI"?"agaji":"");d.innerHTML="<b>"+(a.target=="AGAJI"?"AGAJI SEULEMENT":"TOUT LE MONDE")+"</b><br>"+(a.text||"")+(a.photo?"<br><img src='"+a.photo+"' style='width:100%;border-radius:10px;margin-top:5px'>":"")+(a.audio?"<br><audio controls src='"+a.audio+"' style='width:100%'></audio>":"")+(a.loc?"<br><a target='_blank' href='"+a.loc+"'>📍 Voir ma location actuelle</a>":"");al.appendChild(d);});
-}
-function callNum(n){location.href="tel:"+n;} function waNum(n){window.open("https://wa.me/"+n.replace(/\D/g,""));}
-function moveMember(i){members[i].type=members[i].type=="AGAJI"?"MEMBRE":"AGAJI";save();render();}
-function editMember(i){let n=prompt("Nouveau nom",members[i].nom);if(n)members[i].nom=n;let nu=prompt("Nouveau numéro",members[i].num);if(nu!==null)members[i].num=nu;save();render();}
-function makeAdmis(i){if(!admins.find(a=>a.nom==members[i].nom))admins.push({nom:members[i].nom,num:members[i].num});save();alert(members[i].nom+" est maintenant Admis. Personne ne voit les Admis sauf toi.");}
-function toTrash(i){if(confirm("Mettre "+members[i].nom+" dans la Corbeille ?")){trash.push(members[i]);members.splice(i,1);save();render();}}
-function showTrash(){document.getElementById("trashBox").classList.remove("hidden");let t=document.getElementById("trashList");t.innerHTML=trash.length?"": "Corbeille vide";trash.forEach((m,i)=>{let d=document.createElement("div");d.className="memb";d.innerHTML="<b>"+m.nom+"</b> "+m.type+" - "+m.mat+"<br><div class='row' style='margin-top:6px'><button onclick='restoreTrash("+i+")' style='background:#25D366;color:#fff'>↩️ Ramener</button><button onclick='delTrash("+i+")' style='background:#ff5555;color:#fff'>Supprimer définitivement</button></div>";t.appendChild(d);});}
-function hideTrash(){document.getElementById("trashBox").classList.add("hidden");}
-function restoreTrash(i){members.push(trash[i]);trash.splice(i,1);members.sort((a,b)=>a.mat.localeCompare(b.mat));save();render();showTrash();}
-function delTrash(i){if(confirm("Supprimer définitivement "+trash[i].nom+" ? Toi seul tu as décidé.")){trash.splice(i,1);save();render();showTrash();}}
-function showAdmins(){document.getElementById("adminBox").classList.remove("hidden");let l=document.getElementById("adminList");l.innerHTML="Personne ne voit les Admis sauf toi.<br>";admins.forEach((a,i)=>{l.innerHTML+="<div class='memb'>"+a.nom+" - "+a.num+" <button onclick='delAdmin("+i+")'>Retirer</button></div>";});}
-function hideAdmins(){document.getElementById("adminBox").classList.add("hidden");}
-function addAdmin(){let n=document.getElementById("adminName").value.trim();let nu=document.getElementById("adminNum").value.trim();if(!n)return alert("Nom");admins.push({nom:n,num:nu});save();showAdmins();}
-function delAdmin(i){admins.splice(i,1);save();showAdmins();}
-function sendAnn(target){let t=document.getElementById("annText").value;let f=document.getElementById("annPhoto").files[0];if(f){let r=new FileReader();r.onload=e=>{anns.push({text:t,photo:e.target.result,target});save();render();document.getElementById("annText").value="";};r.readAsDataURL(f);}else{anns.push({text:t,target});save();render();document.getElementById("annText").value="";}}
-function focusMsg(){document.getElementById("annText").focus();window.scrollTo(0,0);}
-function sendLocation(){if(!navigator.geolocation) return alert("Location pas dispo");navigator.geolocation.getCurrentPosition(p=>{let url="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;anns.push({text:"📍 Ma location actuelle et directe",loc:url,target:"MEMBRE"});save();render();alert("Location envoyée");});}
-let rec,chunks;function startRec(){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let b=new Blob(chunks,{type:"audio/webm"});let r=new FileReader();r.onload=e=>{anns.push({text:"🎤 Vocal",audio:e.target.result,target:"MEMBRE"});save();render();};r.readAsDataURL(b);};rec.start();});}
-function stopRec(){if(rec)rec.stop();}
-render();
+let M=JSON.parse(localStorage.getItem("ni")||"[]"),A=JSON.parse(localStorage.getItem("na")||"[]"),AD=JSON.parse(localStorage.getItem("ad")||"[]"),T=JSON.parse(localStorage.getItem("ni_trash")||"[]"),C=localStorage.getItem("codeP")||"9674",LG=localStorage.getItem("logo")||"",me=null,role="",F="TOUT";
+if(LG)document.getElementById("lg").src=LG;
+function S(){localStorage.setItem("ni",JSON.stringify(M));localStorage.setItem("na",JSON.stringify(A));localStorage.setItem("ad",JSON.stringify(AD));localStorage.setItem("ni_trash",JSON.stringify(T));localStorage.setItem("codeP",C);if(LG)localStorage.setItem("logo",LG);}
+function L(t){document.getElementById("lp").classList.toggle("hidden",t!="p");document.getElementById("lm").classList.toggle("hidden",t!="m");}
+function loginP(){if(document.getElementById("ci").value==C){me={nom:"PATRON"};role="PATRON";enter();}else alert("Code faux");}
+function loginM(){let n=document.getElementById("ni2").value.trim().toLowerCase(),f=M.find(m=>m.nom.toLowerCase()==n);if(f){me=f;role=AD.find(a=>a.nom.toLowerCase()==n)?"ADMIS":"MEMBRE";enter();}else alert("Nom pas trouvé");}
+function enter(){document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("who").textContent="Bonjour "+me.nom;document.getElementById("rt").textContent=role;if(role=="PATRON"){document.getElementById("pb").classList.remove("hidden");document.getElementById("pt").classList.remove("hidden");document.getElementById("add").classList.remove("hidden");}if(role=="ADMIS")document.getElementById("add").classList.remove("hidden");if(role=="PATRON"||role=="ADMIS"){document.getElementById("af").classList.remove("hidden");document.getElementById("wb").classList.remove("hidden");}R();}
+function chLogo(i){let r=new FileReader();r.onload=e=>{LG=e.target.result;document.getElementById("lg").src=LG;S();};r.readAsDataURL(i.files[0]);}
+function chCode(){let n=document.getElementById("nc").value;if(n.length>=4){C=n;S();alert("Code changé");}}
+function addM(){let n=document.getElementById("fn").value.trim(),u=document.getElementById("fu").value.trim(),m=document.getElementById("fm").value.trim().padStart(3,"0"),t=document.getElementById("ft").value;if(!n||!m)return alert("Nom + Matricule");if(M.find(x=>x.mat==m&&x.type==t))return alert("Matricule déjà pour "+t);M.push({nom:n,num:u,mat:m,type:t});M.sort((a,b)=>a.mat.localeCompare(b.mat));S();R();alert("Enregistré, système garde lui-même");document.getElementById("fn").value="";document.getElementById("fm").value="";}
+function R(){document.getElementById("tc").textContent=T.length;let l=document.getElementById("list");l.innerHTML="";let sh=M.filter(m=>F=="TOUT"||m.type==F);document.getElementById("cnt").textContent=sh.length;
+sh.forEach(m=>{let ix=M.indexOf(m),sn=(role=="PATRON"||role=="ADMIS"),d=document.createElement("div");d.className="memb";d.innerHTML="<b>"+m.nom+"</b> "+m.type+" - "+m.mat+"<br><small>"+(sn?m.num:"Numéro caché")+"</small><br>";if(role=="PATRON"||role=="ADMIS"){let a=document.createElement("div");a.className="row";a.style.marginTop="6px";a.innerHTML="<button onclick=\"location.href='tel:"+m.num+"'\">📞</button><button style='background:#25D366;color:#fff' onclick=\"window.open('https://wa.me/"+m.num.replace(/\D/g,'')+"')\">WhatsApp</button>";if(role=="PATRON")a.innerHTML+="<button onclick='mv("+ix+")'>↔</button><button onclick='ed("+ix+")'>✏️</button><button onclick='mk("+ix+")'>⭐</button><button style='background:#ffcccc' onclick='tr("+ix+")'>🗑️</button>";d.appendChild(a);}l.appendChild(d);});
+let al=document.getElementById("anL");al.innerHTML="";A.slice().reverse().forEach(a=>{if(a.target=="AGAJI"&&role=="MEMBRE"&&me.type!="AGAJI")return;let d=document.createElement("div");d.className="ann";d.innerHTML="<b>"+(a.target=="AGAJI"?"AGAJI SEULEMENT":"TOUT LE MONDE")+"</b><br>"+(a.text||"")+(a.photo?"<br><img src='"+a.photo+"' style='width:100%;border-radius:8px'>":"")+(a.audio?"<br><audio controls src='"+a.audio+"' style='width:100%'></audio>":"")+(a.loc?"<br><a target='_blank' href='"+a.loc+"'>📍 Voir location</a>":"");al.appendChild(d);});}
+function mv(i){M[i].type=M[i].type=="AGAJI"?"MEMBRE":"AGAJI";S();R();}
+function ed(i){let n=prompt("Nom",M[i].nom);if(n)M[i].nom=n;let u=prompt("Numéro",M[i].num);if(u!==null)M[i].num=u;S();R();}
+function mk(i){if(!AD.find(a=>a.nom==M[i].nom))AD.push({nom:M[i].nom,num:M[i].num});S();alert("Admis ajouté");}
+function tr(i){if(confirm("Mettre "+M[i].nom+" dans Corbeille ?")){T.push(M[i]);M.splice(i,1);S();R();}}
+function showTrash(){document.getElementById("tb2").classList.remove("hidden");let t=document.getElementById("tl");t.innerHTML=T.length?"":"Vide";T.forEach((m,i)=>{let d=document.createElement("div");d.className="memb";d.innerHTML="<b>"+m.nom+"</b> "+m.type+" - "+m.mat+"<br><div class='row'><button style='background:#25D366;color:#fff' onclick='reT("+i+")'>↩️ Ramener</button><button style='background:#ff5555;color:#fff' onclick='deT("+i+")'>Supprimer définitivement</button></div>";t.appendChild(d);});}
+function reT(i){M.push(T[i]);T.splice(i,1);M.sort((a,b)=>a.mat.localeCompare(b.mat));S();R();showTrash();}
+function deT(i){if(confirm("Supprimer définitivement "+T[i].nom+" ?")){T.splice(i,1);S();R();showTrash();}}
+function showAd(){document.getElementById("ab").classList.remove("hidden");let l=document.getElementById("al");l.innerHTML="Personne ne voit Admis sauf toi.<br>";AD.forEach((a,i)=>{l.innerHTML+="<div class='memb'>"+a.nom+" <button onclick='AD.splice("+i+",1);S();showAd()'>Retirer</button></div>";});}
+function addAd(){let n=document.getElementById("an").value.trim(),u=document.getElementById("au").value.trim();if(n){AD.push({nom:n,num:u});S();showAd();}}
+function sendA(tg){let t=document.getElementById("at").value,f=document.getElementById("ap").files[0];if(f){let r=new FileReader();r.onload=e=>{A.push({text:t,photo:e.target.result,target:tg});S();R();};r.readAsDataURL(f);}else{A.push({text:t,target:tg});S();R();}document.getElementById("at").value="";}
+function sL(){navigator.geolocation.getCurrentPosition(p=>{A.push({text:"📍 Ma location actuelle",loc:"https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude,target:"MEMBRE"});S();R();});}
+let rec,ch;function sR(){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);ch=[];rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{let b=new Blob(ch,{type:"audio/webm"}),r=new FileReader();r.onload=e=>{A.push({text:"🎤 Vocal",audio:e.target.result,target:"MEMBRE"});S();R();};r.readAsDataURL(b);};rec.start();});}
+function eR(){if(rec)rec.stop();}
+R();
 </script></body></html>
