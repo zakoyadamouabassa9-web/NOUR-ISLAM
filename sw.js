@@ -1,4 +1,4 @@
-const CACHE = 'nour-islam-v4';
+const CACHE = 'nour-islam-v5';
 const FILES = ['./', './index.html', './manifest.json', './logo.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
