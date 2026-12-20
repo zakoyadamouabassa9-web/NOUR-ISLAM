@@ -64,3 +64,77 @@ function afficher(){
  document.getElementById('btnAdmis').style.display=role==='PATRON'?'block':'none';
  voir(vue);affAnnonces();
 }
+function voir(v){vue=v;let z=document.getElementById('zone');let h='';
+ if(v==='ADMIS'){if(role!=='PATRON'){z.innerHTML='Seul Patron voit les Admis';return}h='<div class="card"><b>ADMIS - Seul toi tu vois</b>';let ads=DB.membres.filter(m=>m.role==='ADMIS');if(!ads.length)h+='<br>Aucun Admis';ads.forEach(m=>{let idx=DB.membres.indexOf(m);h+=`<div class="row">${m.nom} - ${m.matricule} <button style="width:auto;background:red" onclick="revoquer(${idx})">Révoquer Admis</button></div>`});h+='</div>';z.innerHTML=h;return}
+ if(v==='REGLAGE'){if(!(role==='PATRON'||role==='ADMIS')){z.innerHTML='Seul Patron et Admis';return}h=`<div class="card"><b>RÉGLAGE - Logo</b><br><span class="small">Tout le monde voit le logo. Seul toi Patron + Admis pouvez le changer. La dernière photo reste pour toujours.</span><input type="file" id="nlogoFile" accept="image/*"><button style="background:#0f3d2e" onclick="chgLogo()">Modifier logo</button>`;if(role==='PATRON'){h+=`<hr><b>Mot de passe</b><input id="ncode" type="password" placeholder="Nouveau code"><button style="background:#0f3d2e" onclick="chgCode()">Modifier mot de passe</button>`}h+='</div>';z.innerHTML=h;return}
+ if(v==='CORBEILLE'){if(role!=='PATRON'){z.innerHTML='Seul Patron';return}h='<div class="card"><b>CORBEILLE</b>';DB.corbeille.forEach((m,i)=>{h+=`<div class="row">${m.nom} - ${m.matricule}<span><button style="width:auto;background:#0f3d2e" onclick="ramener(${i})">Ramener</button> <button style="width:auto;background:red" onclick="supDef(${i})">Supprimer</button></span></div>`});h+='</div>';z.innerHTML=h;return}
+ let liste=v==='LISTE'?DB.membres:DB.membres.filter(m=>v==='AGAJI'?m.type==='AGAJI':m.type==='MEMBRE');
+ liste=[...liste].sort((a,b)=>(a.matricule||'').localeCompare(b.matricule||''));
+ h=`<div class="card"><b>${v}</b><br><span class="small">${role==='PATRON'?'Tu vois tout':role==='ADMIS'?'Tu vois numéros':'Tu vois seulement les noms'}</span>`;
+ liste.forEach(m=>{let idx=DB.membres.indexOf(m);let showNum=(role==='PATRON'||role==='ADMIS');h+=`<div class="row"><span><b>${m.nom}</b>${m.role==='ADMIS'&&role==='PATRON'?' (ADMIS)':''}<br>${showNum?m.tel+' - '+m.matricule:m.matricule||''}</span><span>${showNum&&m.tel?`<a href="tel:${m.tel}">📞</a> <a href="https://wa.me/${m.tel.replace(/[^0-9]/g,'')}">💬</a>`:''} ${role==='PATRON'?`<button style="width:auto;background:#0f3d2e" onclick="modif(${idx})">Modifier</button> <button style="width:auto;background:#ff8c00" onclick="deplacer(${idx})">Déplacer</button> <button style="width:auto;background:red" onclick="supp(${idx})">Supp.</button>`:''}</span></div>`});
+ h+='</div>';
+ if(role==='PATRON'||role==='ADMIS'){h+=`<div class="card"><b>Ajouter</b><input id="n1" placeholder="Nom"><input id="n2" placeholder="Numéro ex +22796748757" value="+227"><input id="n3" placeholder="Matricule ex 001"><select id="n4"><option>AGAJI</option><option>MEMBRE</option></select><label><input type="checkbox" id="n5"> Mettre ADMIS</label><button style="background:#0f3d2e" onclick="ajouter()">Ajouter + WhatsApp auto</button></div>`}
+ z.innerHTML=h;
+}
+function ajouter(){
+ let nom=document.getElementById('n1').value.trim(),tel=document.getElementById('n2').value.trim(),mat=document.getElementById('n3').value.trim(),type=document.getElementById('n4').value;
+ if(!nom||!tel||!mat)return alert('Remplis tout');
+ let num=parseInt(mat,10);if(isNaN(num)||num<1||num>200)return alert('Matricule 001 à 200');
+ mat=String(num).padStart(3,'0');
+ if(DB.membres.find(m=>m.type===type&&m.matricule===mat))return alert('Ce matricule existe déjà pour '+type);
+ let isAdmis=document.getElementById('n5').checked;
+ DB.membres.push({nom,tel,matricule:mat,type,role:isAdmis?'ADMIS':type,accepte:true});save();voir(vue);
+ let msg=encodeURIComponent('Salam '+nom+', tu es ajouté dans NOUR-ISLAM. Voici le lien, ecris seulement ton nom : https://zakoyadamouabassa9-web.github.io/NOUR-ISLAM/?v=109 - Ton matricule : '+mat);
+ window.open('https://wa.me/'+tel.replace(/[^0-9]/g,'')+'?text='+msg,'_blank');
+}
+function modif(i){let m=DB.membres[i];let n=prompt('Nom',m.nom);if(n)m.nom=n;let t=prompt('Numéro',m.tel);if(t)m.tel=t;let mt=prompt('Matricule 001 à 200',m.matricule);if(mt){let nn=parseInt(mt,10);if(nn>=1&&nn<=200)m.matricule=String(nn).padStart(3,'0');}let a=confirm('Mettre ADMIS ? OK = Oui, Annuler = Enlever');m.role=a?'ADMIS':m.type;save();voir(vue)}
+function deplacer(i){let m=DB.membres[i];m.type=m.type==='AGAJI'?'MEMBRE':'AGAJI';if(m.role!=='ADMIS')m.role=m.type;save();voir(vue);alert(m.nom+' déplacé vers '+m.type)}
+function revoquer(i){DB.membres[i].role=DB.membres[i].type;save();voir('ADMIS');alert('Droit Admis révoqué')}
+function supp(i){if(role!=='PATRON')return;DB.corbeille.push(DB.membres[i]);DB.membres.splice(i,1);save();voir(vue)}
+function ramener(i){DB.membres.push(DB.corbeille[i]);DB.corbeille.splice(i,1);save();voir('CORBEILLE')}
+function supDef(i){if(confirm('Supprimer définitivement ?')){DB.corbeille.splice(i,1);save();voir('CORBEILLE')}}
+function chgLogo(){let f=document.getElementById('nlogoFile').files[0];if(!f)return alert('Choisis une photo');let r=new FileReader();r.onload=function(e){DB.logo=e.target.result;save();document.getElementById('logoImg').src=DB.logo;alert('Logo changé, il reste pour toujours')};r.readAsDataURL(f);}
+function chgCode(){let c=document.getElementById('ncode').value.trim();if(c){DB.code=c;save();alert('Mot de passe changé')}}
+let rec=null,chunks=[],isRec=false,locked=false,startX=0,startY=0,cancelRec=false,sec=0,timer=null;
+function majMic(){let t=document.getElementById('aTxt');let b=document.getElementById('micBtn');if(!t||!b)return;b.innerHTML=t.value.trim()?'▶️':'🎤'}
+function addEmoji(){let t=document.getElementById('aTxt');let e=prompt('Choisis : 😊 🙏 ❤️ 📖 🤲');if(e){t.value+=e;majMic()}}
+function initMic(){
+ let b=document.getElementById('micBtn');if(!b)return;
+ b.addEventListener('touchstart',e=>{e.preventDefault();if(document.getElementById('aTxt').value.trim()){poster();return}startX=e.touches[0].clientX;startY=e.touches[0].clientY;cancelRec=false;locked=false;startRec()},{passive:false});
+ b.addEventListener('touchmove',e=>{let x=e.touches[0].clientX,y=e.touches[0].clientY;if(startX-x>80){cancelRec=true;document.getElementById('vocalInfo').innerText='↩️ Glisse gauche = Annuler'}else if(startY-y>80){locked=true;document.getElementById('vocalInfo').innerText='🔒 Verrouillé, lâche, appuie STOP pour finir'}},{passive:true});
+ b.addEventListener('touchend',e=>{e.preventDefault();if(locked)return;finishRec()},{passive:false});
+ b.addEventListener('mousedown',()=>{if(document.getElementById('aTxt').value.trim()){poster();return}cancelRec=false;locked=false;startRec()});
+ b.addEventListener('mouseup',()=>{if(locked)return;finishRec()});
+}
+function startRec(){
+ if(isRec)return;if(!navigator.mediaDevices)return alert('Pas de vocal sur ce téléphone');
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);chunks=[];sec=0;rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{clearInterval(timer);if(cancelRec){document.getElementById('vocalInfo').innerText='Vocal annulé 🗑️';document.getElementById('vocalData').value='';document.getElementById('vocalPreview').innerHTML='';return}let b=new Blob(chunks,{type:'audio/webm'});let r=new FileReader();r.onload=()=>{document.getElementById('vocalData').value=r.result;document.getElementById('vocalInfo').innerText='Vocal prêt ✅ Écoute avant d envoyer';document.getElementById('vocalPreview').innerHTML=`<audio controls src="${r.result}"></audio><button style="background:red" onclick="delVocal()">🗑️ Supprimer ce vocal</button>`};r.readAsDataURL(b)};rec.start();isRec=true;document.getElementById('micBtn').classList.add('rec');timer=setInterval(()=>{sec++;let i=document.getElementById('vocalInfo');if(i)i.innerText='🎤 '+sec+' sec - Tiens, glisse haut = verrouiller, glisse gauche = annuler'},1000);}).catch(()=>alert('Autorise le micro'));
+}
+function finishRec(){if(rec&&isRec){isRec=false;document.getElementById('micBtn').classList.remove('rec');try{rec.stop()}catch(e){}}}
+function stopLocked(){locked=false;finishRec()}
+function delVocal(){document.getElementById('vocalData').value='';document.getElementById('vocalPreview').innerHTML='';document.getElementById('vocalInfo').innerText='Pas de vocal'}
+function affAnnonces(){
+ let visibles=DB.annonces.filter(a=>{if(a.pour.includes('AGAJI'))return (monType==='AGAJI'||role==='PATRON'||role==='ADMIS');return true});
+ let txt='';visibles.slice().reverse().forEach(a=>{let idx=DB.annonces.indexOf(a);txt+=`<div class="card"><b>${a.pour}</b> - ${a.date}<br>${a.texte}${a.photo?`<br><img src="${a.photo}" style="width:100%;border-radius:10px">`:''}${a.vocal?`<br><audio controls src="${a.vocal}"></audio>`:''}${(role==='PATRON'||role==='ADMIS')?`<br><button style="background:red" onclick="supAnnonce(${idx})">🗑️ Supprimer pour tout le monde</button>`:''}</div>`});
+ document.getElementById('annoncesPub').innerHTML=txt||'Aucune annonce';document.getElementById('annonces').innerHTML=txt||'Aucune annonce';
+ let canPost=(role==='PATRON'||role==='ADMIS'||monType==='AGAJI');
+ if(canPost){
+  let opts=role==='PATRON'||role==='ADMIS'?`<select id="aPour"><option>MEMBRE - Tout le monde</option><option>AGAJI - AGAJI seulement</option></select>`:`<select id="aPour"><option>AGAJI - AGAJI seulement</option></select>`;
+  document.getElementById('formAnnonce').innerHTML=`<input type="hidden" id="vocalData"><input type="file" id="aPhotoFile" accept="image/*" style="display:none"><input type="file" id="aCamFile" accept="image/*,video/*" capture="environment" style="display:none"><input type="file" id="aDocFile" accept="*/*" style="display:none"><div id="vocalInfo" class="small">Pas de vocal</div><div id="vocalPreview"></div><div class="wa-bar"><button type="button" class="wa-ico" onclick="addEmoji()">😊</button><input id="aTxt" placeholder="Message" oninput="majMic()"><button type="button" class="wa-ico" onclick="document.getElementById('aDocFile').click()">📎</button><button type="button" class="wa-ico" onclick="document.getElementById('aCamFile').click()">📷</button><button type="button" class="wa-mic" id="micBtn">🎤</button></div><div class="wa-opt"><button style="background:#333" onclick="document.getElementById('aPhotoFile').click()">🖼️ Galerie</button><button style="background:#333" onclick="stopLocked()">⏹ STOP si verrouillé</button><button style="background:#0f3d2e" onclick="loc()">📍 Location</button></div>${opts}`;
+  initMic();
+  let f1=document.getElementById('aPhotoFile');f1.onchange=()=>{if(f1.files[0])posterFile(f1.files[0])};
+  let f2=document.getElementById('aCamFile');f2.onchange=()=>{if(f2.files[0])posterFile(f2.files[0])};
+  let f3=document.getElementById('aDocFile');f3.onchange=()=>{if(f3.files[0])posterFile(f3.files[0])};
+ } else document.getElementById('formAnnonce').innerHTML='';
+}
+function posterFile(f){let r=new FileReader();r.onload=e=>{DB.annonces.push({texte:document.getElementById('aTxt').value||f.name,photo:f.type.startsWith('image/')?e.target.result:'',vocal:document.getElementById('vocalData').value,pour:document.getElementById('aPour').value,date:new Date().toLocaleString()});save();affAnnonces()};r.readAsDataURL(f)}
+function supAnnonce(i){if(confirm('Supprimer pour tout le monde ?')){DB.annonces.splice(i,1);save();affAnnonces()}}
+function poster(){
+ let t=document.getElementById('aTxt').value;let v=document.getElementById('vocalData').value;let f=document.getElementById('aPhotoFile').files[0];
+ if(!t&&!v&&!f)return alert('Écris ou enregistre un vocal');
+ let faire=(photo)=>{DB.annonces.push({texte:t,photo:photo||'',vocal:v,pour:document.getElementById('aPour').value,date:new Date().toLocaleString()});save();affAnnonces();};
+ if(f){let r=new FileReader();r.onload=e=>faire(e.target.result);r.readAsDataURL(f);}else faire('');
+}
+function loc(){if(role!=='PATRON'&&role!=='ADMIS')return;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{DB.annonces.push({texte:'Ma location : https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude,pour:'MEMBRE - Tout le monde',date:new Date().toLocaleString()});save();affAnnonces()},()=>alert('Active la location'))}
+if(DB.logo)document.getElementById('logoImg').src=DB.logo;affAnnonces();
+</script></body></html>
