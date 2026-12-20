@@ -91,3 +91,25 @@ function ramener(i){DB.membres.push(DB.corbeille[i]);DB.corbeille.splice(i,1);sa
 function supDef(i){if(confirm('Supprimer définitivement ?')){DB.corbeille.splice(i,1);save();voir('CORBEILLE')}}
 function chgLogo(){let f=document.getElementById('nlogoFile').files[0];if(!f)return alert('Choisis une photo d abord');let r=new FileReader();r.onload=function(e){DB.logo=e.target.result;save();document.getElementById('logoImg').src=DB.logo;alert('Logo changé, il reste pour toujours')};r.readAsDataURL(f);}
 function chgCode(){let c=document.getElementById('ncode').value.trim();if(c){DB.code=c;save();alert('Mot de passe changé')}}
+let rec=null,chunks=[];
+function startRec(){if(!navigator.mediaDevices)return alert('Ton téléphone ne permet pas le vocal');navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let b=new Blob(chunks,{type:'audio/webm'});let r=new FileReader();r.onload=()=>{document.getElementById('vocalData').value=r.result;document.getElementById('vocalInfo').innerText='Vocal prêt ✅'};r.readAsDataURL(b)};rec.start();document.getElementById('vocalInfo').innerText='Enregistrement... appuie sur Stop';}).catch(()=>alert('Autorise le micro'))}
+function stopRec(){if(rec)rec.stop()}
+function affAnnonces(){
+ let visibles=DB.annonces.filter(a=>{if(a.pour.includes('AGAJI'))return (monType==='AGAJI'||role==='PATRON'||role==='ADMIS');return true});
+ let txt='';visibles.slice().reverse().forEach(a=>{txt+=`<div class="card"><b>${a.pour}</b> - ${a.date}<br>${a.texte}${a.photo?`<br><img src="${a.photo}" style="width:100%;border-radius:10px">`:''}${a.vocal?`<br><audio controls src="${a.vocal}"></audio>`:''}</div>`});
+ document.getElementById('annoncesPub').innerHTML=txt||'Aucune annonce';document.getElementById('annonces').innerHTML=txt||'Aucune annonce';
+ let canPost=(role==='PATRON'||role==='ADMIS'||monType==='AGAJI');
+ if(canPost){
+  let opts=role==='PATRON'||role==='ADMIS'?`<select id="aPour"><option>MEMBRE - Tout le monde</option><option>AGAJI - AGAJI seulement</option></select>`:`<select id="aPour"><option>AGAJI - AGAJI seulement</option></select>`;
+  document.getElementById('formAnnonce').innerHTML=`<input id="aTxt" placeholder="Écrire annonce"><input type="file" id="aPhotoFile" accept="image/*"><input type="hidden" id="vocalData"><div id="vocalInfo" class="small">Pas de vocal</div><button class="b-rouge" onclick="startRec()">🎤 Commencer Vocal</button><button style="background:#222" onclick="stopRec()">⏹ Stop Vocal</button>${opts}<button class="gold" onclick="poster()">Envoyer annonce</button><button style="background:#0f3d2e" onclick="loc()">📍 Envoyer ma location actuelle</button>`;
+ } else document.getElementById('formAnnonce').innerHTML='';
+}
+function poster(){
+ let t=document.getElementById('aTxt').value;let v=document.getElementById('vocalData').value;let f=document.getElementById('aPhotoFile').files[0];
+ if(!t&&!v)return alert('Écris ou enregistre un vocal');
+ let faire=(photo)=>{DB.annonces.push({texte:t,photo:photo||'',vocal:v,pour:document.getElementById('aPour').value,date:new Date().toLocaleString()});save();affAnnonces();};
+ if(f){let r=new FileReader();r.onload=e=>faire(e.target.result);r.readAsDataURL(f);}else faire('');
+}
+function loc(){if(role!=='PATRON'&&role!=='ADMIS')return;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{DB.annonces.push({texte:'Ma location : https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude,pour:'MEMBRE - Tout le monde',date:new Date().toLocaleString()});save();affAnnonces()},()=>alert('Active la location'))}
+if(DB.logo)document.getElementById('logoImg').src=DB.logo;affAnnonces();
+</script></body></html>
