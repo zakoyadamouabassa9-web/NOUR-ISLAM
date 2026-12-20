@@ -13,10 +13,9 @@ audio{width:100%}
 </style></head><body>
 <img id="logoImg" class="logo" src=""><h1>NOUR-ISLAM</h1><div><b>CHOUGABA - Patron - MEMBRE</b><br>LIDDAWA WA TARBIYA</div>
 <div id="login" class="card">
-<b>Entrée Patron</b><br><span class="small">Code seulement, ça fait ••••••••</span>
-<input id="inpCode" type="password" placeholder="Code Patron" autocomplete="off"><button style="background:#0f3d2e" onclick="entrerPatron()">ENTRER PATRON</button>
-<hr><b>Entrée Membre</b><br><span class="small">Nom seulement</span>
-<input id="inpNom" placeholder="Ton nom" autocomplete="off"><button style="background:#007bff" onclick="entrerMembre()">ENTRER MEMBRE</button>
+<b>ENTRÉE - Même case pour tout le monde</b><br><span class="small">Patron = mets ton code, ça fait ••••••••<br>Membre = mets ton nom</span>
+<input id="inpUni" type="password" placeholder="Code Patron ou Ton nom" autocomplete="off">
+<button style="background:#0f3d2e" onclick="entrerUni()">ENTRER</button>
 <div class="small" id="msg"></div><button style="background:#888" onclick="reparer()">🔧 RÉPARER - Nefface pas logo ni code</button>
 <div class="card"><b>📢 ANNONCES</b><div id="annoncesPub"></div></div>
 </div>
@@ -38,18 +37,18 @@ let BASE=[
 ];
 let DB={membres:BASE,corbeille:[],annonces:[],code:"9674",logo:""};
 try{let s=JSON.parse(localStorage.getItem('nour')||'null');if(s){DB={...DB,...s};if(!Array.isArray(DB.membres))DB.membres=BASE;if(!Array.isArray(DB.corbeille))DB.corbeille=[];if(!Array.isArray(DB.annonces))DB.annonces=[];if(!DB.code)DB.code="9674";if(!DB.logo)DB.logo="";}}catch(e){}
-function save(){try{localStorage.setItem('nour',JSON.stringify(DB))}catch(e){alert('Logo trop grand, choisis une petite photo'))}}
-function reparer(){location.href=location.pathname+'?v=105';}
+function save(){try{localStorage.setItem('nour',JSON.stringify(DB))}catch(e){alert('Logo trop grand, choisis une petite photo')}}
+function reparer(){location.href=location.pathname+'?v=106';}
 let moi=null,role=null,vue='AGAJI',monType='';
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
-function entrerPatron(){let v=document.getElementById('inpCode').value.trim();if(v===DB.code){moi='PATRON';role='PATRON';monType='PATRON';afficher();}else alert('Code faux')}
-function entrerMembre(){
- let v=document.getElementById('inpNom').value.trim();if(!v)return;
+function entrerUni(){
+ let v=document.getElementById('inpUni').value.trim();if(!v)return;
+ if(v===DB.code){moi='PATRON';role='PATRON';monType='PATRON';afficher();return;}
  let m=DB.membres.find(x=>norm(x.nom)===norm(v));
  if(!m){m={nom:v,tel:"",matricule:"",type:"MEMBRE",role:"MEMBRE",accepte:true};DB.membres.push(m);save();}
  moi=m.nom;role=m.role||m.type;monType=m.type;afficher();
 }
-function deco(){moi=null;role=null;document.getElementById('login').classList.remove('hidden');document.getElementById('app').classList.add('hidden');affAnnonces()}
+function deco(){moi=null;role=null;document.getElementById('inpUni').value='';document.getElementById('login').classList.remove('hidden');document.getElementById('app').classList.add('hidden');affAnnonces()}
 function afficher(){
  document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
  document.getElementById('qui').innerText=moi+' - '+role;
@@ -60,56 +59,3 @@ function afficher(){
  document.getElementById('btnListe').style.display='block';
  voir(vue);affAnnonces();
 }
-function voir(v){vue=v;let z=document.getElementById('zone');let h='';
- if(v==='ADMIS'){if(role!=='PATRON'){z.innerHTML='Seul Patron voit les Admis';return}h='<div class="card"><b>ADMIS - Seul toi tu vois</b>';let ads=DB.membres.filter(m=>m.role==='ADMIS');if(!ads.length)h+='<br>Aucun Admis';ads.forEach(m=>{let idx=DB.membres.indexOf(m);h+=`<div class="row">${m.nom} - ${m.matricule} <button style="width:auto;background:red" onclick="revoquer(${idx})">Révoquer Admis</button></div>`});h+='</div>';z.innerHTML=h;return}
- if(v==='REGLAGE'){if(!(role==='PATRON'||role==='ADMIS')){z.innerHTML='Seul Patron et Admis';return}h=`<div class="card"><b>RÉGLAGE - Logo</b><br><span class="small">Comme fond d'écran téléphone, tu changes quand tu veux. La dernière photo reste pour toujours.</span><input type="file" id="nlogoFile" accept="image/*"><button style="background:#0f3d2e" onclick="chgLogo()">Modifier logo</button>`;if(role==='PATRON'){h+=`<hr><b>Mot de passe</b><input id="ncode" type="password" placeholder="Nouveau code"><button style="background:#0f3d2e" onclick="chgCode()">Modifier mot de passe</button>`}h+='</div>';z.innerHTML=h;return}
- if(v==='CORBEILLE'){if(role!=='PATRON'){z.innerHTML='Seul Patron';return}h='<div class="card"><b>CORBEILLE</b>';DB.corbeille.forEach((m,i)=>{h+=`<div class="row">${m.nom} - ${m.matricule}<span><button style="width:auto;background:#0f3d2e" onclick="ramener(${i})">Ramener</button> <button style="width:auto;background:red" onclick="supDef(${i})">Supprimer</button></span></div>`});h+='</div>';z.innerHTML=h;return}
- let liste=v==='LISTE'?DB.membres:DB.membres.filter(m=>v==='AGAJI'?m.type==='AGAJI':m.type==='MEMBRE');
- liste=[...liste].sort((a,b)=>(a.matricule||'').localeCompare(b.matricule||''));
- h=`<div class="card"><b>${v}</b><br><span class="small">${role==='PATRON'?'Tu vois tout':role==='ADMIS'?'Tu vois numéros':'Tu vois seulement les noms'}</span>`;
- liste.forEach(m=>{let idx=DB.membres.indexOf(m);let showNum=(role==='PATRON'||role==='ADMIS');h+=`<div class="row"><span><b>${m.nom}</b>${m.role==='ADMIS'&&role==='PATRON'?' (ADMIS)':''}<br>${showNum?m.tel+' - '+m.matricule:m.matricule||''}</span><span>${showNum&&m.tel?`<a href="tel:${m.tel}">📞</a> <a href="https://wa.me/${m.tel.replace(/[^0-9]/g,'')}">💬</a>`:''} ${role==='PATRON'?`<button style="width:auto;background:#0f3d2e" onclick="modif(${idx})">Modifier</button> <button style="width:auto;background:#ff8c00" onclick="deplacer(${idx})">Déplacer</button> <button style="width:auto;background:red" onclick="supp(${idx})">Supp.</button>`:''}</span></div>`});
- h+='</div>';
- if(role==='PATRON'||role==='ADMIS'){h+=`<div class="card"><b>Ajouter</b><input id="n1" placeholder="Nom"><input id="n2" placeholder="Numéro ex +22796748757" value="+227"><input id="n3" placeholder="Matricule ex 001"><select id="n4"><option>AGAJI</option><option>MEMBRE</option></select><label><input type="checkbox" id="n5"> Mettre ADMIS</label><button style="background:#0f3d2e" onclick="ajouter()">Ajouter + WhatsApp auto</button></div>`}
- z.innerHTML=h;
-}
-function ajouter(){
- let nom=document.getElementById('n1').value.trim(),tel=document.getElementById('n2').value.trim(),mat=document.getElementById('n3').value.trim(),type=document.getElementById('n4').value;
- if(!nom||!tel||!mat)return alert('Remplis tout');
- let num=parseInt(mat,10);if(isNaN(num)||num<1||num>200)return alert('Matricule 001 à 200');
- mat=String(num).padStart(3,'0');
- if(DB.membres.find(m=>m.type===type&&m.matricule===mat))return alert('Ce matricule existe déjà pour '+type);
- let isAdmis=document.getElementById('n5').checked;
- DB.membres.push({nom,tel,matricule:mat,type,role:isAdmis?'ADMIS':type,accepte:true});save();voir(vue);
- let msg=encodeURIComponent('Salam '+nom+', tu es ajouté dans NOUR-ISLAM. Clique ici pour rentrer : https://zakoyadamouabassa9-web.github.io/NOUR-ISLAM/?v=105 - Ton matricule : '+mat);
- window.open('https://wa.me/'+tel.replace(/[^0-9]/g,'')+'?text='+msg,'_blank');
-}
-function modif(i){let m=DB.membres[i];let n=prompt('Nom',m.nom);if(n)m.nom=n;let t=prompt('Numéro ex +22796748757',m.tel);if(t)m.tel=t;let mt=prompt('Matricule 001 à 200',m.matricule);if(mt){let nn=parseInt(mt,10);if(nn>=1&&nn<=200)m.matricule=String(nn).padStart(3,'0');}let a=confirm('Mettre ADMIS ? OK = Oui, Annuler = Enlever Admis');m.role=a?'ADMIS':m.type;save();voir(vue)}
-function deplacer(i){let m=DB.membres[i];m.type=m.type==='AGAJI'?'MEMBRE':'AGAJI';if(m.role!=='ADMIS')m.role=m.type;save();voir(vue);alert(m.nom+' déplacé vers '+m.type)}
-function revoquer(i){DB.membres[i].role=DB.membres[i].type;save();voir('ADMIS');alert('Droit Admis révoqué')}
-function supp(i){if(role!=='PATRON')return;DB.corbeille.push(DB.membres[i]);DB.membres.splice(i,1);save();voir(vue)}
-function ramener(i){DB.membres.push(DB.corbeille[i]);DB.corbeille.splice(i,1);save();voir('CORBEILLE')}
-function supDef(i){if(confirm('Supprimer définitivement ?')){DB.corbeille.splice(i,1);save();voir('CORBEILLE')}}
-function chgLogo(){let f=document.getElementById('nlogoFile').files[0];if(!f)return alert('Choisis une photo d abord');let r=new FileReader();r.onload=function(e){DB.logo=e.target.result;save();document.getElementById('logoImg').src=DB.logo;alert('Logo changé, il reste pour toujours')};r.readAsDataURL(f);}
-function chgCode(){let c=document.getElementById('ncode').value.trim();if(c){DB.code=c;save();alert('Mot de passe changé')}}
-let rec=null,chunks=[];
-function startRec(){if(!navigator.mediaDevices)return alert('Ton téléphone ne permet pas le vocal');navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{rec=new MediaRecorder(s);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let b=new Blob(chunks,{type:'audio/webm'});let r=new FileReader();r.onload=()=>{document.getElementById('vocalData').value=r.result;document.getElementById('vocalInfo').innerText='Vocal prêt ✅'};r.readAsDataURL(b)};rec.start();document.getElementById('vocalInfo').innerText='Enregistrement... appuie sur Stop';}).catch(()=>alert('Autorise le micro'))}
-function stopRec(){if(rec)rec.stop()}
-function affAnnonces(){
- let visibles=DB.annonces.filter(a=>{if(a.pour.includes('AGAJI'))return (monType==='AGAJI'||role==='PATRON'||role==='ADMIS');return true});
- let txt='';visibles.slice().reverse().forEach(a=>{txt+=`<div class="card"><b>${a.pour}</b> - ${a.date}<br>${a.texte}${a.photo?`<br><img src="${a.photo}" style="width:100%;border-radius:10px">`:''}${a.vocal?`<br><audio controls src="${a.vocal}"></audio>`:''}</div>`});
- document.getElementById('annoncesPub').innerHTML=txt||'Aucune annonce';document.getElementById('annonces').innerHTML=txt||'Aucune annonce';
- let canPost=(role==='PATRON'||role==='ADMIS'||monType==='AGAJI');
- if(canPost){
-  let opts=role==='PATRON'||role==='ADMIS'?`<select id="aPour"><option>MEMBRE - Tout le monde</option><option>AGAJI - AGAJI seulement</option></select>`:`<select id="aPour"><option>AGAJI - AGAJI seulement</option></select>`;
-  document.getElementById('formAnnonce').innerHTML=`<input id="aTxt" placeholder="Écrire annonce"><input type="file" id="aPhotoFile" accept="image/*"><input type="hidden" id="vocalData"><div id="vocalInfo" class="small">Pas de vocal</div><button class="b-rouge" onclick="startRec()">🎤 Commencer Vocal</button><button style="background:#222" onclick="stopRec()">⏹ Stop Vocal</button>${opts}<button class="gold" onclick="poster()">Envoyer annonce</button><button style="background:#0f3d2e" onclick="loc()">📍 Envoyer ma location actuelle</button>`;
- } else document.getElementById('formAnnonce').innerHTML='';
-}
-function poster(){
- let t=document.getElementById('aTxt').value;let v=document.getElementById('vocalData').value;let f=document.getElementById('aPhotoFile').files[0];
- if(!t&&!v)return alert('Écris ou enregistre un vocal');
- let faire=(photo)=>{DB.annonces.push({texte:t,photo:photo||'',vocal:v,pour:document.getElementById('aPour').value,date:new Date().toLocaleString()});save();affAnnonces();};
- if(f){let r=new FileReader();r.onload=e=>faire(e.target.result);r.readAsDataURL(f);}else faire('');
-}
-function loc(){if(role!=='PATRON'&&role!=='ADMIS')return;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{DB.annonces.push({texte:'Ma location : https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude,pour:'MEMBRE - Tout le monde',date:new Date().toLocaleString()});save();affAnnonces()},()=>alert('Active la location'))}
-if(DB.logo)document.getElementById('logoImg').src=DB.logo;affAnnonces();
-</script></body></html>
