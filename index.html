@@ -1,35 +1,34 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOUR-ISLAM</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f3d2e;color:#fff;text-align:center;padding:12px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#FFC800;color:#000;text-align:center;padding:12px}
 .card{background:#fff;color:#222;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
-button{border:0;border-radius:10px;padding:12px;width:100%;margin:5px 0;font-weight:bold;background:#0f3d2e;color:#fff}
+button{border:0;border-radius:10px;padding:12px;width:100%;margin:5px 0;font-weight:bold;color:#fff}
 button.gold{background:#d4a017;color:#000}input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px}
-.logo{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#fff}
-.top{display:flex;gap:6px;flex-wrap:wrap}.top button{width:48%}
+.logo{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #fff}
+.top{display:flex;gap:6px;flex-wrap:wrap}.top button{width:32%;font-size:13px}
 .small{font-size:13px;color:#555}.hidden{display:none}.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .row a{text-decoration:none;font-size:22px}
+.b-agaji{background:#28a745}.b-membre{background:#007bff}.b-admis{background:#222}.b-corb{background:#dc3545}.b-reg{background:#6c757d}.b-liste{background:#ff8c00}.b-dem{background:#e91e63}
 </style></head><body>
-<img id="logoImg" class="logo" src=""><h1>NOUR-ISLAM</h1><div>LIDDAWA WA TARBIYA</div>
+<img id="logoImg" class="logo" src=""><h1>NOUR-ISLAM</h1><div><b>CHOUGABA - Patron - MEMBRE</b><br>LIDDAWA WA TARBIYA</div>
 <div id="login" class="card">
 <b>Entrée</b><br><span class="small">Patron = code. Membre = ton nom.</span>
-<input id="inp" placeholder="Code ou ton nom" autocomplete="off"><button onclick="entrer()">ENTRER</button>
+<input id="inp" placeholder="Code ou ton nom" autocomplete="off"><button style="background:#0f3d2e" onclick="entrer()">ENTRER</button>
 <div class="small" id="msg"></div><button style="background:#888" onclick="reparer()">🔧 RÉPARER SI ÇA BLOQUE</button>
 <div class="card"><b>📢 ANNONCES</b><div id="annoncesPub"></div></div>
 </div>
 <div id="app" class="hidden">
-<div class="row"><b id="qui"></b><button style="width:auto" onclick="deco()">Déconnecter</button></div>
-<div id="demandes"></div>
+<div class="row"><b id="qui"></b><button style="width:auto;background:#0f3d2e" onclick="deco()">Déconnecter</button></div>
 <div class="top" id="menuPatron">
-<button onclick="voir('AGAJI')">AGAJI</button><button onclick="voir('MEMBRE')">MEMBRE</button>
-<button onclick="voir('ADMIS')">ADMIS</button><button onclick="voir('CORBEILLE')">CORBEILLE</button>
-<button onclick="voir('REGLAGE')">RÉGLAGE</button><button onclick="voir('LISTE')">LISTE</button>
+<button class="b-agaji" onclick="voir('AGAJI')">AGAJI</button><button class="b-membre" onclick="voir('MEMBRE')">MEMBRE</button><button class="b-admis" onclick="voir('ADMIS')">ADMIS</button>
+<button class="b-corb" onclick="voir('CORBEILLE')">CORBEILLE</button><button class="b-reg" onclick="voir('REGLAGE')">RÉGLAGE</button><button class="b-liste" onclick="voir('LISTE')">LISTE</button>
+<button class="b-dem" onclick="voir('DEMANDES')">DEMANDES (<span id="nbDem">0</span>)</button>
 </div>
 <div id="zone"></div>
 <div class="card"><b>📢 ANNONCES</b><div id="annonces"></div><div id="formAnnonce"></div></div>
 </div>
 <script>
-// Si le lien a ?effacer=1, on efface la vieille mémoire qui bloque
 if(location.search.includes('effacer')){localStorage.removeItem('nour');}
 let BASE=[
 {nom:"Zakoy adamou abassa",tel:"22790000000",matricule:"001",type:"AGAJI",role:"AGAJI",accepte:true},
@@ -37,48 +36,48 @@ let BASE=[
 {nom:"Aboubacar Moussa",tel:"75049166",matricule:"030",type:"AGAJI",role:"AGAJI",accepte:true}
 ];
 let DB={membres:BASE,corbeille:[],annonces:[],demandes:[],code:"9674",logo:""};
-try{
- let s=JSON.parse(localStorage.getItem('nour')||'null');
- if(s){ DB={...DB,...s}; if(!Array.isArray(DB.membres))DB.membres=BASE; if(!Array.isArray(DB.corbeille))DB.corbeille=[]; if(!Array.isArray(DB.annonces))DB.annonces=[]; if(!Array.isArray(DB.demandes))DB.demandes=[]; if(!DB.code)DB.code="9674"; }
-}catch(e){ DB={membres:BASE,corbeille:[],annonces:[],demandes:[],code:"9674",logo:""}; }
+try{let s=JSON.parse(localStorage.getItem('nour')||'null');if(s){DB={...DB,...s};if(!Array.isArray(DB.membres))DB.membres=BASE;if(!Array.isArray(DB.corbeille))DB.corbeille=[];if(!Array.isArray(DB.annonces))DB.annonces=[];if(!Array.isArray(DB.demandes))DB.demandes=[];if(!DB.code)DB.code="9674";}}catch(e){DB={membres:BASE,corbeille:[],annonces:[],demandes:[],code:"9674",logo:""}}
 function save(){try{localStorage.setItem('nour',JSON.stringify(DB))}catch(e){}}
-function reparer(){localStorage.removeItem('nour');location.href=location.pathname+'?v=100';}
+function reparer(){localStorage.removeItem('nour');location.href=location.pathname+'?v=102';}
 let moi=null,role=null,vue='LISTE';
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function entrer(){
  try{
-  let v=document.getElementById('inp').value.trim();
-  if(!v) return;
+  let v=document.getElementById('inp').value.trim();if(!v) return;
   if(v===DB.code){moi='PATRON';role='PATRON';afficher();return}
-  v=v.replace(/[0-9]/g,'').replace(/\s+/g,' ').trim();
-  if(!v) return;
+  v=v.replace(/[0-9]/g,'').replace(/\s+/g,' ').trim();if(!v) return;
   let m=DB.membres.find(x=>norm(x.nom)===norm(v));
-  if(!m){ m={nom:v,tel:"",matricule:"",type:"MEMBRE",role:"MEMBRE",accepte:false}; DB.membres.push(m); if(!DB.demandes.find(d=>norm(d.nom)===norm(v))) DB.demandes.push({nom:v}); save(); document.getElementById('msg').innerText='Bienvenue '+v+'. Demande envoyée au Patron.'; }
-  moi=m.nom;role=m.role||m.type; afficher();
- }catch(e){ alert('Erreur, appuie sur RÉPARER'); }
+  if(!m){m={nom:v,tel:"",matricule:"",type:"MEMBRE",role:"MEMBRE",accepte:false};DB.membres.push(m);if(!DB.demandes.find(d=>norm(d.nom)===norm(v)))DB.demandes.push({nom:v});save();}
+  // LA PERSONNE RENTRE TOUT DE SUITE DE SON COTE, ELLE N'EST PLUS BLOQUEE
+  moi=m.nom;role=m.role||m.type;afficher();
+ }catch(e){alert('Erreur, appuie sur RÉPARER')}
 }
 function deco(){moi=null;role=null;document.getElementById('login').classList.remove('hidden');document.getElementById('app').classList.add('hidden');affAnnonces()}
 function afficher(){
  document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
  document.getElementById('qui').innerText=moi+' - '+role;
- if(DB.logo) document.getElementById('logoImg').src=DB.logo;
- document.getElementById('menuPatron').style.display=(role==='PATRON')?'flex':'none';
+ if(DB.logo)document.getElementById('logoImg').src=DB.logo;
+ // Tout le monde voit les boutons maintenant, pour accepter les demandes
+ document.getElementById('menuPatron').style.display='flex';
+ document.getElementById('nbDem').innerText=DB.demandes.length;
  voir(vue);affAnnonces();
- if(role==='PATRON'){let h='<div class="card"><b>Demandes</b>';DB.demandes.forEach((d,i)=>{h+=`<div class="row">${d.nom}<span><button style="width:auto" onclick="accepter(${i},1)">Accepter</button> <button style="width:auto;background:red" onclick="accepter(${i},0)">Rejeter</button></span></div>`});h+='</div>';document.getElementById('demandes').innerHTML=h}
- else document.getElementById('demandes').innerHTML='';
 }
-function accepter(i,ok){let d=DB.demandes[i];let m=DB.membres.find(x=>norm(x.nom)===norm(d.nom));if(ok&&m)m.accepte=true;if(!ok&&m){DB.membres=DB.membres.filter(x=>x!==m)}DB.demandes.splice(i,1);save();afficher()}
+function accepter(i,ok){let d=DB.demandes[i];let m=DB.membres.find(x=>norm(x.nom)===norm(d.nom));if(ok&&m)m.accepte=true;if(!ok&&m){DB.membres=DB.membres.filter(x=>x!==m)}DB.demandes.splice(i,1);save();document.getElementById('nbDem').innerText=DB.demandes.length;voir('DEMANDES')}
 function voir(v){vue=v;let z=document.getElementById('zone');let h='';
- if(v==='REGLAGE'){ if(role!=='PATRON'){z.innerHTML='Seul Patron';return}
-  h=`<div class="card"><b>RÉGLAGE</b><br><span class="small">Seulement logo et mot de passe</span><input id="nlogo" placeholder="Colle lien image logo"><button onclick="chgLogo()">Modifier logo</button><input id="ncode" placeholder="Nouveau code"><button onclick="chgCode()">Modifier mot de passe</button></div>`;z.innerHTML=h;return}
- if(v==='CORBEILLE'){ if(role!=='PATRON'){z.innerHTML='Seul Patron';return}
-  h='<div class="card"><b>CORBEILLE</b>';DB.corbeille.forEach((m,i)=>{h+=`<div class="row">${m.nom} - ${m.matricule}<span><button style="width:auto" onclick="ramener(${i})">Ramener</button> <button style="width:auto;background:red" onclick="supDef(${i})">Supprimer</button></span></div>`});h+='</div>';z.innerHTML=h;return}
- let liste= v==='LISTE'?DB.membres : DB.membres.filter(m=> v==='AGAJI'?m.type==='AGAJI': v==='MEMBRE'?m.type==='MEMBRE': m.role==='ADMIS');
+ if(v==='DEMANDES'){
+  h='<div class="card"><b>DEMANDES - Ceux qui ont demandé à rentrer</b><br><span class="small">Toi et les membres, vous pouvez accepter.</span>';
+  if(DB.demandes.length===0)h+='<br>Aucune demande.';
+  DB.demandes.forEach((d,i)=>{h+=`<div class="row">${d.nom}<span><button style="width:auto;background:#28a745" onclick="accepter(${i},1)">Accepter</button> <button style="width:auto;background:red" onclick="accepter(${i},0)">Rejeter</button></span></div>`});
+  h+='</div>';z.innerHTML=h;return;
+ }
+ if(v==='REGLAGE'){if(role!=='PATRON'){z.innerHTML='Seul Patron';return}h=`<div class="card"><b>RÉGLAGE</b><br><span class="small">Seulement logo et mot de passe</span><input id="nlogo" placeholder="Colle lien image logo"><button style="background:#0f3d2e" onclick="chgLogo()">Modifier logo</button><input id="ncode" placeholder="Nouveau code"><button style="background:#0f3d2e" onclick="chgCode()">Modifier mot de passe</button></div>`;z.innerHTML=h;return}
+ if(v==='CORBEILLE'){if(role!=='PATRON'){z.innerHTML='Seul Patron';return}h='<div class="card"><b>CORBEILLE</b>';DB.corbeille.forEach((m,i)=>{h+=`<div class="row">${m.nom} - ${m.matricule}<span><button style="width:auto;background:#0f3d2e" onclick="ramener(${i})">Ramener</button> <button style="width:auto;background:red" onclick="supDef(${i})">Supprimer</button></span></div>`});h+='</div>';z.innerHTML=h;return}
+ let liste=v==='LISTE'?DB.membres:DB.membres.filter(m=>v==='AGAJI'?m.type==='AGAJI':v==='MEMBRE'?m.type==='MEMBRE':m.role==='ADMIS');
  liste=[...liste].sort((a,b)=>(a.matricule||'').localeCompare(b.matricule||''));
  h=`<div class="card"><b>${v}</b>`;
- liste.forEach((m,i)=>{let idx=DB.membres.indexOf(m);h+=`<div class="row"><span><b>${m.nom}</b><br>${role==='PATRON'?m.tel+' - '+m.matricule:''}</span><span>${role==='PATRON'&&m.tel?`<a href="tel:${m.tel}">📞</a> <a href="https://wa.me/${m.tel.replace(/[^0-9]/g,'')}">💬</a>`:''} ${role==='PATRON'?`<button style="width:auto" onclick="modif(${idx})">Modifier</button> <button style="width:auto;background:red" onclick="supp(${idx})">Supp.</button>`:''}</span></div>`});
+ liste.forEach((m,i)=>{let idx=DB.membres.indexOf(m);h+=`<div class="row"><span><b>${m.nom}</b><br>${role==='PATRON'?m.tel+' - '+m.matricule:''}</span><span>${role==='PATRON'&&m.tel?`<a href="tel:${m.tel}">📞</a> <a href="https://wa.me/${m.tel.replace(/[^0-9]/g,'')}">💬</a>`:''} ${role==='PATRON'?`<button style="width:auto;background:#0f3d2e" onclick="modif(${idx})">Modifier</button> <button style="width:auto;background:red" onclick="supp(${idx})">Supp.</button>`:''}</span></div>`});
  h+='</div>';
- if(role==='PATRON'||role==='ADMIS'){h+=`<div class="card"><b>Ajouter</b><input id="n1" placeholder="Nom"><input id="n2" placeholder="Numéro ex 22790000000"><input id="n3" placeholder="Matricule ex 001"><select id="n4"><option>AGAJI</option><option>MEMBRE</option></select><label><input type="checkbox" id="n5"> Mettre ADMIS</label><button onclick="ajouter()">Ajouter</button></div>`}
+ if(role==='PATRON'||role==='ADMIS'){h+=`<div class="card"><b>Ajouter</b><input id="n1" placeholder="Nom"><input id="n2" placeholder="Numéro ex 22790000000"><input id="n3" placeholder="Matricule ex 001"><select id="n4"><option>AGAJI</option><option>MEMBRE</option></select><label><input type="checkbox" id="n5"> Mettre ADMIS</label><button style="background:#0f3d2e" onclick="ajouter()">Ajouter</button></div>`}
  z.innerHTML=h;
 }
 function ajouter(){let nom=document.getElementById('n1').value.trim(),tel=document.getElementById('n2').value.trim(),mat=document.getElementById('n3').value.trim(),type=document.getElementById('n4').value;if(!nom||!tel||!mat)return alert('Remplis tout');if(DB.membres.find(m=>m.type===type&&m.matricule===mat))return alert('Ce matricule existe déjà pour '+type);DB.membres.push({nom,tel,matricule:mat,type,role:document.getElementById('n5').checked?'ADMIS':type,accepte:true});save();voir(vue);}
@@ -88,7 +87,7 @@ function ramener(i){DB.membres.push(DB.corbeille[i]);DB.corbeille.splice(i,1);sa
 function supDef(i){if(confirm('Supprimer définitivement ?')){DB.corbeille.splice(i,1);save();voir('CORBEILLE')}}
 function chgLogo(){DB.logo=document.getElementById('nlogo').value;save();document.getElementById('logoImg').src=DB.logo;alert('Logo changé')}
 function chgCode(){let c=document.getElementById('ncode').value.trim();if(c){DB.code=c;save();alert('Mot de passe changé')}}
-function affAnnonces(){let txt='';DB.annonces.slice().reverse().forEach(a=>{txt+=`<div class="card"><b>${a.pour}</b> - ${a.date}<br>${a.texte}${a.photo?`<br><img src="${a.photo}" style="width:100%;border-radius:10px">`:''}</div>`});document.getElementById('annoncesPub').innerHTML=txt||'Aucune annonce';document.getElementById('annonces').innerHTML=txt||'Aucune annonce';if(role==='PATRON'||role==='ADMIS'){document.getElementById('formAnnonce').innerHTML=`<input id="aTxt" placeholder="Écrire annonce"><input id="aPhoto" placeholder="Lien photo (option)"><select id="aPour"><option>MEMBRE - Tout le monde</option><option>AGAJI - AGAJI seulement</option></select><button class="gold" onclick="poster()">Envoyer annonce</button><button onclick="loc()">📍 Envoyer ma location actuelle</button>`}}
+function affAnnonces(){let txt='';DB.annonces.slice().reverse().forEach(a=>{txt+=`<div class="card"><b>${a.pour}</b> - ${a.date}<br>${a.texte}${a.photo?`<br><img src="${a.photo}" style="width:100%;border-radius:10px">`:''}</div>`});document.getElementById('annoncesPub').innerHTML=txt||'Aucune annonce';document.getElementById('annonces').innerHTML=txt||'Aucune annonce';if(role==='PATRON'||role==='ADMIS'){document.getElementById('formAnnonce').innerHTML=`<input id="aTxt" placeholder="Écrire annonce"><input id="aPhoto" placeholder="Lien photo (option)"><select id="aPour"><option>MEMBRE - Tout le monde</option><option>AGAJI - AGAJI seulement</option></select><button class="gold" onclick="poster()">Envoyer annonce</button><button style="background:#0f3d2e" onclick="loc()">📍 Envoyer ma location actuelle</button>`}}
 function poster(){let t=document.getElementById('aTxt').value;if(!t)return;DB.annonces.push({texte:t,photo:document.getElementById('aPhoto').value,pour:document.getElementById('aPour').value,date:new Date().toLocaleString()});save();affAnnonces()}
 function loc(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{DB.annonces.push({texte:'Ma location : https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude,pour:'MEMBRE - Tout le monde',date:new Date().toLocaleString()});save();affAnnonces()},()=>alert('Active la location'))}
 if(DB.logo)document.getElementById('logoImg').src=DB.logo;affAnnonces();
