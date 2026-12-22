@@ -1,1 +1,1 @@
-{"name":"NOUR-ISLAM","short_name":"NOUR-ISLAM","display":"standalone","background_color":"#ffffff","theme_color":"#ffcc00","start_url":"./index.html","icons":[{"src":"logo.jpg","sizes":"512x512","type":"image/jpeg"}]}
+{"name":"NOUR-ISLAM","short_name":"NOUR-ISLAM","display":"standalone","background_color":"#ffffff","theme_color":"#ffcc00","start_url":"./index.html","icons":[{"src":"logo.jpg","sizes":"192x192","type":"image/jpeg","purpose":"any maskable"},{"src":"logo.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any maskable"}]}
